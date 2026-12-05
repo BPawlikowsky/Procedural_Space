@@ -4,3 +4,6 @@ procspace.js
 procspace.html
 procspace.wasm
 .DS_Store
+ProcSpace.dSYM
+.vscode
+

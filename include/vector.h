@@ -10,8 +10,6 @@ typedef struct {
   float y;
 } fvec2d;
 
-int intRange(int oldMin, int oldMax, int newMin, int newMax, int value);
-float floatRange(float oldMin, float oldMax, float newMin, float newMax, float value);
 int ivecDistance(ivec2d vec1, ivec2d vec2);
 float fvecDistance(fvec2d vec1, fvec2d vec2);
 ivec2d ivecSubstract(ivec2d vec1, ivec2d vec2);

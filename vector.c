@@ -1,17 +1,5 @@
 #include "include/vector.h"
 
-int intRange(int oldMin, int oldMax, int newMin, int newMax, int value) {
-  int oldRange = oldMax - oldMin;
-  int newRange = newMax - newMin;
-  return (((value-oldMin)*newRange)/oldRange) + newMin;
-}
-
-float floatRange(float oldMin, float oldMax, float newMin, float newMax, float value) {
-  float oldRange = oldMax - oldMin;
-  float newRange = newMax - newMin;
-  return (((value-oldMin)*newRange)/oldRange) + newMin;
-}
-
 int ivecDistance(ivec2d vec1, ivec2d vec2) {
   return (int)(pow((vec2.x - vec1.x), 2) + pow((vec2.y - vec1.y), 2));
 }

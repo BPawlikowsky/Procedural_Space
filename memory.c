@@ -1,0 +1,52 @@
+#include "include/memory.h"
+
+size_t ALLOCATOR_ITEMS_SIZE = 1024;
+
+Allocator allocator_init(size_t size) {
+  Allocator result = {.size = 0,
+                      .capacity = size,
+                      .buffer = malloc(size),
+                      .items_size = 0,
+                      .items = (AllocatorPtr *)malloc(sizeof(AllocatorPtr) *
+                                                      ALLOCATOR_ITEMS_SIZE)};
+  return result;
+}
+
+AllocatorPtr allocator_alloc(Allocator *allocator, size_t size) {
+  AllocatorPtr result = {.ptr = NULL, .size = 0};
+  if ((allocator->size + size) >= allocator->capacity ||
+      allocator->items_size == ALLOCATOR_ITEMS_SIZE) {
+    printf("Could not allocate memory:\nCapacity: %lu\nSize: %lu\nRequested: "
+           "%lu\n",
+           allocator->capacity, allocator->size, size);
+    return result;
+  }
+
+  result.ptr = &allocator->buffer[allocator->size];
+  result.size = size;
+  allocator->size += size;
+  allocator->items[allocator->items_size++] = result;
+
+  return result;
+}
+
+void allocator_free(Allocator *allocator, AllocatorPtr ptr) {
+  size_t item_index = -1;
+  for (int i = allocator->items_size - 1; i >= 0; i--) {
+    if (allocator->items[i].ptr == ptr.ptr) {
+      item_index = i;
+    }
+  }
+  if (item_index > -1 && item_index < allocator->items_size - 1) {
+    AllocatorPtr next = allocator->items[item_index + 1];
+    memcpy(ptr.ptr, next.ptr, next.size);
+  }
+
+  allocator->items_size--;
+  allocator->size -= ptr.size;
+}
+
+void allocator_destroy(Allocator *allocator) {
+  free(allocator->buffer);
+  free(allocator->items);
+}
