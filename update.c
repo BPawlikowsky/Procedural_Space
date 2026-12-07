@@ -6,7 +6,7 @@ void updateTileCirclesPos(starSystem **systems, double delta, int arrMax) {
       if (systems[x][y].starSize != 0) {
         for (int p = 0; p < systems[x][y].planetCount; p++) {
           circle *c = &(systems[x][y].planets[p]->c);
-          updateCircle(c, delta, *systems[x][y].sun);
+          updateCircle(c, delta, systems[x][y].sun);
         }
       }
     }
@@ -38,69 +38,6 @@ void updateArrDims(float zoom, int *arrDim) {
     }
   } else {
     *arrDim = 2;
-  }
-}
-
-void updateTiles(Allocator *allocator, ivec2d *tPos, starSystem **systems,
-                 int *map, int arrMax) {
-  int arrMin = 0;
-  int arrHalf = (int)((arrMax - 1) / 2);
-  for (int x = 0; x < arrMax; x++) {
-    for (int y = 0; y < arrMax; y++) {
-      ivec2d vTemp = *tPos;
-
-      int tempx = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, x);
-      int tempy = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, y);
-      vTemp.x += tempx;
-      vTemp.y += tempy;
-      systems[x][y] =
-          generateTile(allocator, vTemp, map, systems[x][y].texture);
-    }
-  }
-}
-
-void updateSize(int arrMax, starSystem **systems, float zoom) {
-  for (int x = 0; x < arrMax; x++)
-    for (int y = 0; y < arrMax; y++) {
-      systems[x][y].rect->w = (int)(TEX_SIZE * zoom);
-      systems[x][y].rect->h = (int)(TEX_SIZE * zoom);
-    }
-}
-
-void updateTilePos(ship *player, starSystem **systems, ivec2d tPos, float zoom,
-                   int arrMax) {
-  int width = TEX_SIZE;
-  int height = TEX_SIZE;
-  ivec2d vtemp = tPos;
-  int px = (player->pos.x - (vtemp.x * width)) * zoom;
-  int py = (player->pos.y - (vtemp.y * height)) * zoom;
-  int halfWidth = (int)(width / 2);
-  int halfHeight = (int)(height / 2);
-
-  int arrMin = 0;
-  int arrHalf = (int)((arrMax - 1) / 2);
-  int zero = intRange(-arrHalf, arrHalf, arrMin, arrMax - 1, 0);
-  if (zero >= 0) {
-    systems[zero][zero].rect->x = width - px - ((TEX_SIZE - SCREEN_WIDTH) / 2);
-    systems[zero][zero].rect->y =
-        height - py - ((TEX_SIZE - SCREEN_HEIGHT) / 2);
-    systems[zero][zero].rect->x =
-        intRange(0, width, -halfWidth, halfWidth, systems[zero][zero].rect->x);
-    systems[zero][zero].rect->y = intRange(0, height, -halfHeight, halfHeight,
-                                           systems[zero][zero].rect->y);
-  }
-
-  for (int x = 0; x < arrMax; x++) {
-    for (int y = 0; y < arrMax; y++) {
-      int tempx = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, x);
-      int tempy = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, y);
-      if (zero >= 0) {
-        systems[x][y].rect->x =
-            systems[zero][zero].rect->x + (systems[zero][zero].rect->w * tempx);
-        systems[x][y].rect->y =
-            systems[zero][zero].rect->y + (systems[zero][zero].rect->h * tempy);
-      }
-    }
   }
 }
 
@@ -140,11 +77,6 @@ int updateTPos(Allocator *allocator, ship *player, ivec2d *tPos,
   return 0;
 }
 
-void updateSystem(Allocator *allocator, int x, int y, starSystem **systems,
-                  int *map, ivec2d tTemp) {
-  systems[x][y] = generateTile(allocator, tTemp, map, systems[x][y].texture);
-}
-
 void updateControls(ship *player, int accel, float delta) {
   const Uint8 *state = SDL_GetKeyboardState(NULL);
   float velMag = fvecMagnatudeGet(player->vel);
@@ -182,15 +114,6 @@ void updateControls(ship *player, int accel, float delta) {
   player->acc.y = 0;
 }
 
-void updateTextures(starSystem **systems, int arrMax) {
-  // Prepaire Textures
-  for (int x = 0; x < arrMax; x++) {
-    for (int y = 0; y < arrMax; y++) {
-      renderTile(&systems[x][y]);
-    }
-  }
-}
-
 void shiftTilesLeft(Allocator *allocator, ivec2d tPos, starSystem **systems,
                     int *map, int arrMax) {
   for (int x = 0; x < arrMax; x++)
@@ -203,7 +126,8 @@ void shiftTilesLeft(Allocator *allocator, ivec2d tPos, starSystem **systems,
         int tempy = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, y);
         tTemp.x += tempx + 1;
         tTemp.y += tempy;
-        updateSystem(allocator, x, y, systems, map, tTemp);
+        systems[x][y] = generateTile(allocator, tTemp, map);
+
       } else {
         systems[x][y] = systems[x + 1][y];
       }
@@ -222,7 +146,7 @@ void shiftTilesRight(Allocator *allocator, ivec2d tPos, starSystem **systems,
         int tempy = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, y);
         tTemp.x += tempx - 1;
         tTemp.y += tempy;
-        updateSystem(allocator, x, y, systems, map, tTemp);
+        systems[x][y] = generateTile(allocator, tTemp, map);
       } else {
         systems[x][y] = systems[x - 1][y];
       }
@@ -241,7 +165,7 @@ void shiftTilesUp(Allocator *allocator, ivec2d tPos, starSystem **systems,
         int tempy = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, y);
         tTemp.x += tempx;
         tTemp.y += tempy + 1;
-        updateSystem(allocator, x, y, systems, map, tTemp);
+        systems[x][y] = generateTile(allocator, tTemp, map);
       } else {
         systems[x][y] = systems[x][y + 1];
       }
@@ -260,16 +184,16 @@ void shiftTilesDown(Allocator *allocator, ivec2d tPos, starSystem **systems,
         int tempy = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, y);
         tTemp.x += tempx;
         tTemp.y += tempy - 1;
-        updateSystem(allocator, x, y, systems, map, tTemp);
+        systems[x][y] = generateTile(allocator, tTemp, map);
       } else {
         systems[x][y] = systems[x][y - 1];
       }
     }
 }
 
-void updateShipAngle(ship *p) {
-  fvec2d p1 = {p->points[0]->x, p->points[0]->y};
-  fvec2d p2 = {p->points[0]->x + p->vel.x, p->points[0]->y + p->vel.y};
+void updateShipAngle(ship *p, ShipModel *m) {
+  fvec2d p1 = {m->points[0]->x, m->points[0]->y};
+  fvec2d p2 = {m->points[0]->x + p->vel.x, m->points[0]->y + p->vel.y};
   static double lastang;
 
   double angle = atan2(p2.x - p1.x, p1.y - p2.y);
@@ -285,8 +209,8 @@ void updateShipAngle(ship *p) {
   angle = acos(dp);
 
   for (int i = 0; i < 6; i++) {
-    float x = p->points[i]->x;
-    float y = p->points[i]->y;
+    float x = m->points[i]->x;
+    float y = m->points[i]->y;
     float px = 0;
     float py = 0;
     if (cw) {
@@ -299,15 +223,15 @@ void updateShipAngle(ship *p) {
 
     int danger = 100;
     if (px < danger && py < danger && px > -danger && py > -danger) {
-      p->points[i]->x = px;
-      p->pointsd[i]->x = px + (int)(SCREEN_WIDTH / 2);
-      p->points[i]->y = py;
-      p->pointsd[i]->y = py + (int)(SCREEN_HEIGHT / 2);
+      m->points[i]->x = px;
+      m->pointsd[i]->x = px + (int)(SCREEN_WIDTH / 2);
+      m->points[i]->y = py;
+      m->pointsd[i]->y = py + (int)(SCREEN_HEIGHT / 2);
     } else {
-      px = p->points[i]->x;
-      p->pointsd[i]->x = px + (int)(SCREEN_WIDTH / 2);
-      py = p->points[i]->y;
-      p->pointsd[i]->y = py + (int)(SCREEN_HEIGHT / 2);
+      px = m->points[i]->x;
+      m->pointsd[i]->x = px + (int)(SCREEN_WIDTH / 2);
+      py = m->points[i]->y;
+      m->pointsd[i]->y = py + (int)(SCREEN_HEIGHT / 2);
     }
   }
 }
@@ -323,7 +247,7 @@ void updatePlayerGrav(ship *player, starSystem **systems, int arrMax,
         c.acc.x = c.acc.y = c.vel.x = c.vel.y = 0;
         c.mass = 10;
         circle *cp = &c;
-        gravity(cp, *systems[x][y].sun);
+        gravity(cp, systems[x][y].sun);
         player->acc.x += c.acc.x * 0.1;
         player->acc.y += c.acc.y * 0.1;
         player->vel.x += player->acc.x;
@@ -345,4 +269,61 @@ void updatePlayerGrav(ship *player, starSystem **systems, int arrMax,
   }
   player->pos.x += player->vel.x * delta;
   player->pos.y += player->vel.y * delta;
+}
+
+void update(Allocator *allocator, double delta, starSystem **systems,
+            ship *player, ivec2d tPos, int *map, Camera *cam,
+            ShipModel *shipModel) {
+  updatePlayerGrav(player, systems, cam->arrMax, delta);
+  updateShipAngle(player, shipModel);
+
+  updateArrDims(cam->zoom, &cam->arrDim);
+  cam->arrMax = (2 * cam->arrDim) - 1;
+  cam->zoom = zoomCalc(player);
+  updateTPos(allocator, player, &tPos, systems, map, cam->arrMax);
+
+  updateTileCirclesPos(systems, delta, cam->arrMax);
+}
+
+void updateTiles(Allocator *allocator, ivec2d *tPos, starSystem **systems,
+                 int *map, int arrMax) {
+  int arrMin = 0;
+  int arrHalf = (int)((arrMax - 1) / 2);
+  for (int x = 0; x < arrMax; x++) {
+    for (int y = 0; y < arrMax; y++) {
+      ivec2d vTemp = *tPos;
+
+      int tempx = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, x);
+      int tempy = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, y);
+      vTemp.x += tempx;
+      vTemp.y += tempy;
+      systems[x][y] = generateTile(allocator, vTemp, map);
+    }
+  }
+}
+
+starSystem generateTile(Allocator *allocator, ivec2d tilePos, int *map) {
+  // SDL_Color clear = {0, 0, 0, 0};
+  // clearTexture(tex, &clear);
+  switch (map[tilePos.x + (SCREEN_HEIGHT * tilePos.y)]) {
+  case 'S': {
+  } break;
+  case 'R': {
+    return generateSystem(allocator, tilePos, 'R', 10, 3, 3);
+  } break;
+  case 'G': {
+    return generateSystem(allocator, tilePos, 'G', 7, 5, 4);
+  } break;
+  case 'B': {
+    return generateSystem(allocator, tilePos, 'B', 5, 7, 5);
+  } break;
+  case 'W': {
+    return generateSystem(allocator, tilePos, 'W', 4, 10, 6);
+  } break;
+  }
+  starSystem s;
+
+  s.starSize = 0;
+  s.starType = 'S';
+  return s;
 }

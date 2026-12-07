@@ -9,7 +9,7 @@ typedef struct {
   int orbit;
   fvec2d acc;
   fvec2d vel;
-  SDL_Color *color;
+  ivec3d color;
 } circle;
 
 typedef struct {
@@ -18,9 +18,7 @@ typedef struct {
   fvec2d pos;
   fvec2d acc;
   fvec2d vel;
-  float shipSize;
-  SDL_FPoint **points;
-  SDL_FPoint **pointsd;
+  int shipSize;
 } ship;
 
 typedef struct {
@@ -36,7 +34,5 @@ typedef struct {
   int starSize;
   planet **planets;
   int planetCount;
-  SDL_Rect *rect;
-  SDL_Texture *texture;
-  circle *sun;
+  circle sun;
 } starSystem;

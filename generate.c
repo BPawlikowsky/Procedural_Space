@@ -34,59 +34,33 @@ void generateMap(int *map) {
   }
 }
 
-starSystem generateTile(Allocator *allocator, ivec2d tilePos, int *map,
-                        SDL_Texture *tex) {
-  SDL_Color clear = {0, 0, 0, 0};
-  clearTexture(tex, &clear);
-  switch (map[tilePos.x + (SCREEN_HEIGHT * tilePos.y)]) {
-  case 'S': {
-  } break;
-  case 'R': {
-    return generateSystem(allocator, tilePos, 'R', 10, 3, 3, tex);
-  } break;
-  case 'G': {
-    return generateSystem(allocator, tilePos, 'G', 7, 5, 4, tex);
-  } break;
-  case 'B': {
-    return generateSystem(allocator, tilePos, 'B', 5, 7, 5, tex);
-  } break;
-  case 'W': {
-    return generateSystem(allocator, tilePos, 'W', 4, 10, 6, tex);
-  } break;
-  }
-  starSystem s;
-
-  s.starSize = 0;
-  s.rect = &rect;
-  s.starType = 'S';
-  s.texture = tex;
-  return s;
-}
-
 starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType,
-                          int starSize, int planetCount, int planetSize,
-                          SDL_Texture *tex) {
+                          int starSize, int planetCount, int planetSize) {
   int nSeed = pos.y << 16 | pos.x;
 
   Uint32 nState = nSeed;
 
-  SDL_Color red = {255, 0, 0, 255};
-  SDL_Color green = {0, 255, 0, 255};
-  SDL_Color blue = {0, 0, 255, 255};
-  SDL_Color white = {255, 255, 255, 255};
-  SDL_Color color;
+  ivec3d color;
   switch (starType) {
   case 'R':
-    color = red;
+    color.x = 255;
+    color.y = 0;
+    color.z = 0;
     break;
   case 'G':
-    color = green;
+    color.x = 0;
+    color.y = 255;
+    color.z = 0;
     break;
   case 'B':
-    color = blue;
+    color.x = 0;
+    color.y = 0;
+    color.z = 255;
     break;
   default:
-    color = white;
+    color.x = 255;
+    color.y = 255;
+    color.z = 255;
     break;
   }
 
@@ -96,16 +70,14 @@ starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType,
   tileSys.starType = starType;
   tileSys.starSize = generateRand(starSize - 3, starSize, nState);
 
-  AllocatorPtr circle_ptr = allocator_alloc(allocator, sizeof(circle));
-  tileSys.sun = circle_ptr.ptr;
-  tileSys.sun->pos.x = (int)(TEX_SIZE / 2);
-  tileSys.sun->pos.y = (int)(TEX_SIZE / 2);
-  tileSys.sun->r = tileSys.starSize * 10;
-  tileSys.sun->mass = 100000 - (10000 * tileSys.starSize);
-  tileSys.sun->acc.x = tileSys.sun->acc.y = 0;
-  tileSys.sun->vel.x = tileSys.sun->vel.y = 0;
-  tileSys.sun->orbit = 0;
-  tileSys.sun->color = &color;
+  tileSys.sun.pos.x = (int)(TEX_SIZE / 2);
+  tileSys.sun.pos.y = (int)(TEX_SIZE / 2);
+  tileSys.sun.r = tileSys.starSize * 10;
+  tileSys.sun.mass = 100000 - (10000 * tileSys.starSize);
+  tileSys.sun.acc.x = tileSys.sun.acc.y = 0;
+  tileSys.sun.vel.x = tileSys.sun.vel.y = 0;
+  tileSys.sun.orbit = 0;
+  tileSys.sun.color = color;
 
   tileSys.planetCount = generateRand(1, planetCount, nState);
   AllocatorPtr planets_ptr =
@@ -125,40 +97,31 @@ starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType,
     tempPlanet->pos.y = y;
     tempPlanet->type = generateRand(1, 3, nState) + 'A';
 
-    initCircle(allocator, &tempPlanet->c, tempPlanet->size * 10, l,
-               *tileSys.sun);
+    initCircle(&tempPlanet->c, tempPlanet->size * 10, l, tileSys.sun);
     tempPlanet->c.mass = tempPlanet->size * 100;
-    AllocatorPtr color_ptr = allocator_alloc(allocator, sizeof(SDL_Color));
-    tempPlanet->c.color = color_ptr.ptr;
-    tempPlanet->c.color->r = generateRand(50, 255, nState + i * 2);
-    tempPlanet->c.color->g = generateRand(50, 255, nState + i * 3);
-    tempPlanet->c.color->b = generateRand(50, 255, nState + i);
+    tempPlanet->c.color.x = generateRand(50, 255, nState + i * 2);
+    tempPlanet->c.color.y = generateRand(50, 255, nState + i * 3);
+    tempPlanet->c.color.z = generateRand(50, 255, nState + i);
 
     tileSys.planets[i] = tempPlanet;
   }
-  tileSys.rect = &rect;
-  tileSys.texture = tex;
 
   return tileSys;
 }
 
-void initCircle(Allocator *allocator, circle *c, float mass, int orbit,
-                circle sun) {
+void initCircle(circle *c, float mass, int orbit, circle sun) {
   int nSeed = (int)c->pos.y << 16 | (int)c->pos.x;
 
   Uint32 nState = nSeed;
-  AllocatorPtr planetColor_ptr = allocator_alloc(allocator, sizeof(SDL_Color));
-  SDL_Color *planetColor = planetColor_ptr.ptr;
 
   c->mass = mass;
   c->r = c->mass / 2;
   c->orbit = orbit;
   c->pos.x = TEX_SIZE / 2.0f;
   c->pos.y = (TEX_SIZE / 2.0f) - c->orbit;
-  planetColor->r = generateRand(20, 255, nState);
-  planetColor->g = generateRand(20, 255, nState);
-  planetColor->b = generateRand(20, 255, nState);
-  planetColor->a = 255;
+  ivec3d planetColor = {.x = generateRand(20, 255, nState),
+                        .y = generateRand(20, 255, nState),
+                        .z = generateRand(20, 255, nState)};
   c->color = planetColor;
   c->vel.x = c->vel.y = c->acc.x = c->acc.y = 0;
 

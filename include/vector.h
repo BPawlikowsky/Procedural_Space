@@ -9,6 +9,11 @@ typedef struct {
   float x;
   float y;
 } fvec2d;
+typedef struct {
+  int x;
+  int y;
+  int z;
+} ivec3d;
 
 int ivecDistance(ivec2d vec1, ivec2d vec2);
 float fvecDistance(fvec2d vec1, fvec2d vec2);

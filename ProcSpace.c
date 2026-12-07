@@ -1,8 +1,4 @@
 #include "include/ProcSpace.h"
-#include "include/config.h"
-#include "include/datatypes.h"
-#include "include/memory.h"
-#include "include/render.h"
 #include <stdio.h>
 
 ivec2d pos = {(14 * TEX_SIZE) + 250, 1 * TEX_SIZE};
@@ -15,15 +11,6 @@ ship player;
 int *map;
 starSystem **systems;
 
-SDL_Color sun_color = {255, 255, 0, 255};
-circle sun = {.pos = {(int)(TEX_SIZE / 2), (int)(TEX_SIZE / 2)},
-              .r = 30,
-              .mass = 5000,
-              .orbit = 0,
-              .acc = {0, 0},
-              .vel = {0, 0},
-              .color = &sun_color};
-
 typedef struct {
   int done;
   int frames;
@@ -32,7 +19,10 @@ typedef struct {
 
 void loop(Allocator *allocator, args *a);
 
-size_t TOTAL_MEM = 1024 * 1024 * 45;
+size_t TOTAL_MEM = 1024 * 1024 * 50;
+
+Camera camera = {.arrDim = 2, .arrMax = STAR_MAP_SIZE, .zoom = 0.4f};
+ShipModel shipModel;
 
 int main(void) {
   Allocator allocator = allocator_init(TOTAL_MEM);
@@ -50,13 +40,21 @@ int main(void) {
   }
   map = map_ptr.ptr;
 
+  AllocatorPtr render_tiles_ptr =
+      allocator_alloc(&allocator, sizeof(RenderTile *) * STAR_MAP_SIZE);
+
+  camera.renderTiles = render_tiles_ptr.ptr;
+
   for (int i = 0; i < STAR_MAP_SIZE; i++) {
     AllocatorPtr ptr =
         allocator_alloc(&allocator, sizeof(starSystem) * STAR_MAP_SIZE);
-    if (ptr.size == 0) {
+    AllocatorPtr tile_ptr =
+        allocator_alloc(&allocator, sizeof(RenderTile) * STAR_MAP_SIZE);
+    if (ptr.size == 0 || tile_ptr.size == 0) {
       printf("Could not allocate system no. %i\n", i);
     }
     systems[i] = ptr.ptr;
+    camera.renderTiles[i] = tile_ptr.ptr;
   }
 
   // Init Video
@@ -66,15 +64,11 @@ int main(void) {
   }
 
   printf("%i\n", *map);
-  if (initStarMap(&allocator, map, systems)) {
-    printf("Error generating map\n");
-    return 1;
-  }
 
   // Generate "galaxy" map from nState seed
   generateMap(map);
 
-  char *path = "generateMap.txt";
+  char *path = "map.txt";
   FILE *fp = fopen(path, "w");
 
   if (fp == NULL) {
@@ -93,8 +87,9 @@ int main(void) {
   int frames = 0;
   double milis = 0.0f;
 
+  initStarMap(&allocator, map, camera.renderTiles);
   initPlayer(&allocator, &player, &pos);
-  initSystems(&allocator, &player, &tPos, systems, map);
+  initShipModel(&allocator, &player, &shipModel, &camera);
 
   printf("initialization finished.\n");
 
@@ -127,9 +122,10 @@ void loop(Allocator *allocator, args *a) {
 
   lastTick = currentTick;
 
-  update(allocator, delta, systems, &player, accel, tPos, map);
+  updateControls(&player, accel, delta);
+  update(allocator, delta, systems, &player, tPos, map, &camera, &shipModel);
   if (a->frames % 2 == 0) {
-    render(systems, &player);
+    render(systems, &player, &camera, &shipModel);
   }
 
   // Time tracking

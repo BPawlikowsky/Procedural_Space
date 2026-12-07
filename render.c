@@ -8,10 +8,6 @@ SDL_Window *window = NULL;
 SDL_Renderer *renderer = NULL;
 SDL_Rect systems_rect = {.h = TEX_SIZE, .w = TEX_SIZE};
 
-float zoom = 0.4f;
-int arrDim = 2;
-int arrMax = STAR_MAP_SIZE;
-
 int init_video(char *title) {
   if (SDL_Init(SDL_INIT_VIDEO) != 0) {
     printf("Error initializing SDL! %s\n", SDL_GetError());
@@ -38,124 +34,119 @@ int init_video(char *title) {
   return 0;
 }
 
-int initStarMap(Allocator *allocator, int *map, starSystem **systems) {
+RenderTile generateTexture(int x, int y) {
+  // SDL_Color red = {255, 0, 0, 255};
+  // SDL_Color green = {0, 255, 0, 255};
+  // SDL_Color blue = {0, 0, 255, 255};
+  // SDL_Color white = {255, 255, 255, 255};
+
+  SDL_Rect *rect = &systems_rect;
+  SDL_Texture *texture =
+      SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
+                        SDL_TEXTUREACCESS_STREAMING, TEX_SIZE, TEX_SIZE);
+  if (texture == NULL) {
+    printf("[%d][%d] Failed to create texture: %s\n", x, y, SDL_GetError());
+    RenderTile result = {.rect = NULL, .texture = NULL};
+    return result;
+  }
+  if (SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND)) {
+    printf("[%d][%d] Failed to create texture: %s\n", x, y, SDL_GetError());
+    RenderTile result = {.rect = NULL, .texture = NULL};
+    return result;
+  }
+  RenderTile result = {.rect = rect, .texture = texture};
+  return result;
+}
+
+int initStarMap(Allocator *allocator, int *map, RenderTile **renderTiles) {
   // Initialize render tiles positions
   for (int x = 0; x < STAR_MAP_SIZE; x++) {
     for (int y = 0; y < STAR_MAP_SIZE; y++) {
-      systems[x][y].rect = &systems_rect;
-      systems[x][y].texture =
-          SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
-                            SDL_TEXTUREACCESS_STREAMING, TEX_SIZE, TEX_SIZE);
-      if (systems[x][y].texture == NULL) {
-        printf("[%d][%d] Failed to create texture: %s\n", x, y, SDL_GetError());
-        return 1;
-      }
-      if (SDL_SetTextureBlendMode(systems[x][y].texture, SDL_BLENDMODE_BLEND)) {
-        printf("[%d][%d] Failed to create texture: %s\n", x, y, SDL_GetError());
-        return 1;
-      }
+      renderTiles[x][y] = generateTexture(x, y);
     }
   }
   return 0;
+}
+
+void initShipModel(Allocator *allocator, ship *ship, ShipModel *model,
+                   Camera *camera) {
+  ship->shipSize = 15.0;
+
+  AllocatorPtr points_ptr =
+      allocator_alloc(allocator, sizeof(SDL_FPoint *) * 6);
+  model->points = points_ptr.ptr;
+  AllocatorPtr pointsd_ptr =
+      allocator_alloc(allocator, sizeof(SDL_FPoint *) * 6);
+  model->pointsd = pointsd_ptr.ptr;
+
+  for (int i = 0; i < 6; i++) {
+    AllocatorPtr point_ptr = allocator_alloc(allocator, sizeof(SDL_FPoint));
+    model->points[i] = point_ptr.ptr;
+    AllocatorPtr pointd_ptr = allocator_alloc(allocator, sizeof(SDL_FPoint));
+    model->pointsd[i] = pointd_ptr.ptr;
+  }
+
+  model->points[0]->x = (ship->shipSize * camera->zoom);
+  model->points[0]->y = 0;
+  model->points[1]->x = -(ship->shipSize * 0.5 * camera->zoom);
+  model->points[1]->y = (ship->shipSize * 0.5 * camera->zoom);
+  model->points[2]->x = -(ship->shipSize * 0.5 * camera->zoom);
+  model->points[2]->y = (ship->shipSize * 0.5 * camera->zoom);
+  model->points[3]->x = -(ship->shipSize * 0.5 * camera->zoom);
+  model->points[3]->y = -(ship->shipSize * 0.5 * camera->zoom);
+  model->points[4]->x = -(ship->shipSize * 0.5 * camera->zoom);
+  model->points[4]->y = -(ship->shipSize * 0.5 * camera->zoom);
+  model->points[5]->x = (ship->shipSize * camera->zoom);
+  model->points[5]->y = 0;
 }
 
 void initPlayer(Allocator *allocator, ship *player, ivec2d *pos) {
 
   player->pos.x = pos->x;
   player->pos.y = pos->y;
-  player->shipSize = 15.0;
-
-  AllocatorPtr points_ptr =
-      allocator_alloc(allocator, sizeof(SDL_FPoint *) * 6);
-  player->points = points_ptr.ptr;
-  AllocatorPtr pointsd_ptr =
-      allocator_alloc(allocator, sizeof(SDL_FPoint *) * 6);
-  player->pointsd = pointsd_ptr.ptr;
-
-  for (int i = 0; i < 6; i++) {
-    AllocatorPtr point_ptr = allocator_alloc(allocator, sizeof(SDL_FPoint));
-    player->points[i] = point_ptr.ptr;
-    AllocatorPtr pointd_ptr = allocator_alloc(allocator, sizeof(SDL_FPoint));
-    player->pointsd[i] = pointd_ptr.ptr;
-  }
-
-  player->points[0]->x = (player->shipSize * zoom);
-  player->points[0]->y = 0;
-  player->points[1]->x = -(player->shipSize * 0.5 * zoom);
-  player->points[1]->y = (player->shipSize * 0.5 * zoom);
-  player->points[2]->x = -(player->shipSize * 0.5 * zoom);
-  player->points[2]->y = (player->shipSize * 0.5 * zoom);
-  player->points[3]->x = -(player->shipSize * 0.5 * zoom);
-  player->points[3]->y = -(player->shipSize * 0.5 * zoom);
-  player->points[4]->x = -(player->shipSize * 0.5 * zoom);
-  player->points[4]->y = -(player->shipSize * 0.5 * zoom);
-  player->points[5]->x = (player->shipSize * zoom);
-  player->points[5]->y = 0;
 }
 
-void initSystems(Allocator *allocator, ship *player, ivec2d *tPos,
-                 starSystem **systems, int *map) {
-  tPos->x = (int)(player->pos.x / TEX_SIZE);
-  tPos->y = (int)(player->pos.y / TEX_SIZE);
-  updateArrDims(zoom, &arrDim);
-  arrMax = (2 * arrDim) - 1;
-  updateSize(arrMax, systems, zoom);
-  updateTilePos(player, systems, *tPos, zoom, arrMax);
-  updateTiles(allocator, tPos, systems, map, arrMax);
-}
-
-void update(Allocator *allocator, double delta, starSystem **systems,
-            ship *player, int accel, ivec2d tPos, int *map) {
-  updatePlayerGrav(player, systems, arrMax, delta);
-  updateControls(player, accel, delta);
-  updateShipAngle(player);
-
-  updateArrDims(zoom, &arrDim);
-  arrMax = (2 * arrDim) - 1;
-  zoom = zoomCalc(player);
-  updateTPos(allocator, player, &tPos, systems, map, arrMax);
-
-  updateSize(arrMax, systems, zoom);
-  updateTilePos(player, systems, tPos, zoom, arrMax);
-
-  updateTileCirclesPos(systems, delta, arrMax);
-}
-
-void render(starSystem **systems, ship *player) {
+void render(starSystem **systems, ship *player, Camera *cam, ShipModel *model) {
   // Clear screen
   SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
   SDL_RenderClear(renderer);
 
-  renderTiles(systems, arrMax, renderer);
+  // updateTilePos(player, systems, tPos, cam->zoom, cam->arrMax);
+  updateSize(cam->arrMax, cam->renderTiles, cam->zoom);
 
-  renderOutline(systems, arrMax, renderer);
+  renderTiles(*systems, cam->renderTiles, cam->arrMax, renderer);
+
+  renderOutline(cam->renderTiles, cam->arrMax, renderer);
 
   // Render Player
-  renderShip(renderer, player->pointsd);
+  renderShip(renderer, model->pointsd);
 
   SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
   float scale = 0.007;
-  SDL_RenderDrawPoint(renderer, (player->vel.x * scale * zoom) + 400,
-                      (player->vel.y * scale * zoom) + 300);
+  SDL_RenderDrawPoint(renderer, (player->vel.x * scale * cam->zoom) + 400,
+                      (player->vel.y * scale * cam->zoom) + 300);
   // Render buffer
   SDL_RenderPresent(renderer);
 }
 
-void renderTiles(starSystem **systems, int arrMax, SDL_Renderer *renderer) {
+void renderTiles(starSystem *systems, RenderTile **renderTiles, int arrMax,
+                 SDL_Renderer *renderer) {
   SDL_Color clear = {0, 0, 0, 0};
   for (int x = 0; x < arrMax; x++)
     for (int y = 0; y < arrMax; y++) {
-      clearTexture(systems[x][y].texture, &clear);
-      renderTile(&systems[x][y]);
-      SDL_RenderCopy(renderer, systems[x][y].texture, NULL, systems[x][y].rect);
+      clearTexture(renderTiles[x][y].texture, &clear);
+      renderTile(systems, &renderTiles[x][y]);
+      SDL_RenderCopy(renderer, renderTiles[x][y].texture, NULL,
+                     renderTiles[x][y].rect);
     }
 }
 
-void renderOutline(starSystem **systems, int arrMax, SDL_Renderer *renderer) {
+void renderOutline(RenderTile **renderTiles, int arrMax,
+                   SDL_Renderer *renderer) {
   SDL_SetRenderDrawColor(renderer, 20, 20, 20, SDL_ALPHA_OPAQUE);
   for (int x = 0; x < arrMax; x++)
     for (int y = 0; y < arrMax; y++)
-      SDL_RenderDrawRect(renderer, systems[x][y].rect);
+      SDL_RenderDrawRect(renderer, renderTiles[x][y].rect);
 }
 
 void renderMap(int *map, SDL_Renderer *renderer) {
@@ -184,17 +175,17 @@ void renderMap(int *map, SDL_Renderer *renderer) {
   }
 }
 
-void renderTile(starSystem *sSystem) {
+void renderTile(starSystem *sSystem, RenderTile *renderTile) {
   if (sSystem->starSize != 0) {
     void *pixels;
     int pitch;
-    if (SDL_LockTexture(sSystem->texture, NULL, &pixels, &pitch) == 0) {
-      drawCircle(*sSystem->sun, sSystem->sun->color, pixels, pitch);
+    if (SDL_LockTexture(renderTile->texture, NULL, &pixels, &pitch) == 0) {
+      drawCircle(sSystem->sun, sSystem->sun.color, pixels, pitch);
       for (int i = 0; i < sSystem->planetCount; i++) {
         drawCircle(sSystem->planets[i]->c, sSystem->planets[i]->c.color, pixels,
                    pitch);
       }
-      SDL_UnlockTexture(sSystem->texture);
+      SDL_UnlockTexture(renderTile->texture);
     } else
       printf("[renderTile][%d][%d] Failed to lock texture: %s\n",
              sSystem->posOnMap.x, sSystem->posOnMap.y, SDL_GetError());
@@ -224,7 +215,8 @@ void clearTexture(SDL_Texture *tex, SDL_Color *color) {
     printf("[Clear Texture] Failed to lock texture: %s\n", SDL_GetError());
 }
 
-void drawCircle(circle c, SDL_Color *color, void *pixels, int pitch) {
+void drawCircle(circle c, ivec3d color, void *pixels, int pitch) {
+  int ALPHA = 255;
   for (int fill = 0; fill < c.r; fill++)
     for (float t = 0.0; t < 2 * 3.142; t += 1.0 / c.r) {
       int x = c.pos.x;
@@ -235,8 +227,7 @@ void drawCircle(circle c, SDL_Color *color, void *pixels, int pitch) {
       if (x < TEX_SIZE && x > 0 && y < TEX_SIZE && y > 0) {
         Uint32 *dst = (Uint32 *)((Uint8 *)pixels + y * pitch);
         dst += x;
-        *dst =
-            ((color->r << 16) | (color->g << 8) | (color->b)) << 8 | (color->a);
+        *dst = ((color.x << 16) | (color.y << 8) | (color.z)) << 8 | (ALPHA);
       }
     }
 }
@@ -245,4 +236,60 @@ void cleanup_video() {
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
   SDL_Quit();
+}
+
+void updateSize(int arrMax, RenderTile **renderTiles, float zoom) {
+  for (int x = 0; x < arrMax; x++)
+    for (int y = 0; y < arrMax; y++) {
+      renderTiles[x][y].rect->w = (int)(TEX_SIZE * zoom);
+      renderTiles[x][y].rect->h = (int)(TEX_SIZE * zoom);
+    }
+}
+
+void updateTilePos(ship *player, RenderTile **renderTiles, ivec2d tPos,
+                   float zoom, int arrMax) {
+  int width = TEX_SIZE;
+  int height = TEX_SIZE;
+  ivec2d vtemp = tPos;
+  int px = (player->pos.x - (vtemp.x * width)) * zoom;
+  int py = (player->pos.y - (vtemp.y * height)) * zoom;
+  int halfWidth = (int)(width / 2);
+  int halfHeight = (int)(height / 2);
+
+  int arrMin = 0;
+  int arrHalf = (int)((arrMax - 1) / 2);
+  int zero = intRange(-arrHalf, arrHalf, arrMin, arrMax - 1, 0);
+  if (zero >= 0) {
+    renderTiles[zero][zero].rect->x =
+        width - px - ((TEX_SIZE - SCREEN_WIDTH) / 2);
+    renderTiles[zero][zero].rect->y =
+        height - py - ((TEX_SIZE - SCREEN_HEIGHT) / 2);
+    renderTiles[zero][zero].rect->x = intRange(0, width, -halfWidth, halfWidth,
+                                               renderTiles[zero][zero].rect->x);
+    renderTiles[zero][zero].rect->y = intRange(
+        0, height, -halfHeight, halfHeight, renderTiles[zero][zero].rect->y);
+  }
+
+  for (int x = 0; x < arrMax; x++) {
+    for (int y = 0; y < arrMax; y++) {
+      int tempx = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, x);
+      int tempy = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, y);
+      if (zero >= 0) {
+        renderTiles[x][y].rect->x = renderTiles[zero][zero].rect->x +
+                                    (renderTiles[zero][zero].rect->w * tempx);
+        renderTiles[x][y].rect->y = renderTiles[zero][zero].rect->y +
+                                    (renderTiles[zero][zero].rect->h * tempy);
+      }
+    }
+  }
+}
+
+void updateTextures(starSystem **systems, RenderTile **renderTiles,
+                    int arrMax) {
+  // Prepaire Textures
+  for (int x = 0; x < arrMax; x++) {
+    for (int y = 0; y < arrMax; y++) {
+      renderTile(&systems[x][y], &renderTiles[x][y]);
+    }
+  }
 }
