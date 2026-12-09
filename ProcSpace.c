@@ -1,10 +1,6 @@
 #include "include/ProcSpace.h"
 #include <stdio.h>
 
-ivec2d pos = {(14 * TEX_SIZE) + 250, 1 * TEX_SIZE};
-int accel = 200;
-
-ivec2d tPos = {0, 0};
 char *title = "Procedural Space";
 uint32_t lastTick, currentTick;
 ship player;
@@ -17,11 +13,12 @@ typedef struct {
   double milis;
 } args;
 
-void loop(Allocator *allocator, args *a);
+void loop(args *a);
+void initPlayer(ship *player);
 
 size_t TOTAL_MEM = 1024 * 1024 * 50;
 
-Camera camera = {.arrDim = 2, .arrMax = STAR_MAP_SIZE, .zoom = 0.4f};
+Camera camera = {.arrDim = 2, .arrMax = STAR_MAP_SIZE, .zoom = 1.0f};
 ShipModel shipModel;
 
 int main(void) {
@@ -76,19 +73,21 @@ int main(void) {
     return -1;
   }
 
-  for (int i = 0; i < TEX_SIZE * TEX_SIZE; i++) {
+  for (int i = 0; i < STAR_MAP_SIZE * STAR_MAP_SIZE; i++) {
     fprintf(fp, "%c ", map[i]);
   }
 
   fclose(fp);
+
+  generateSystems(&allocator, systems, map);
 
   // Time tracking
   currentTick = lastTick = SDL_GetTicks();
   int frames = 0;
   double milis = 0.0f;
 
-  initStarMap(&allocator, map, camera.renderTiles);
-  initPlayer(&allocator, &player, &pos);
+  initRenderTiles(&allocator, camera.renderTiles);
+  initPlayer(&player);
   initShipModel(&allocator, &player, &shipModel, &camera);
 
   printf("initialization finished.\n");
@@ -98,11 +97,10 @@ int main(void) {
   args *a = args_ptr.ptr;
   a->done = done;
   a->frames = frames;
-
   a->milis = milis;
 
   while (a->done == SDL_FALSE) {
-    loop(&allocator, a);
+    loop(a);
   }
 
   cleanup_video();
@@ -113,17 +111,17 @@ int main(void) {
   return 0;
 }
 
-void loop(Allocator *allocator, args *a) {
+void loop(args *a) {
   SDL_Event event;
-  printf("done: %d, frames: %d, milis: %f\n", a->done, a->frames, a->milis);
 
   double delta;
   delta = (double)((currentTick - lastTick) * 0.00001f);
 
   lastTick = currentTick;
 
-  updateControls(&player, accel, delta);
-  update(allocator, delta, systems, &player, tPos, map, &camera, &shipModel);
+  updateControls(&player, delta, TEX_SIZE);
+  ivec2d tPos = {.x = 0, .y = 0};
+  update(delta, systems, &player, tPos, &camera, &shipModel);
   if (a->frames % 2 == 0) {
     render(systems, &player, &camera, &shipModel);
   }
@@ -133,7 +131,7 @@ void loop(Allocator *allocator, args *a) {
   (a->milis) += delta * 100;
   (a->frames)++;
   if (a->milis >= 1.0f) {
-
+    printf("done: %d, frames: %d, milis: %f\n", a->done, a->frames, a->milis);
     a->milis = 0.0f;
     a->frames = 0;
   }
@@ -142,4 +140,14 @@ void loop(Allocator *allocator, args *a) {
   while (SDL_PollEvent(&event))
     if (event.type == SDL_QUIT)
       a->done = SDL_TRUE;
+}
+
+void initPlayer(ship *player) {
+  player->pos.x = 0;
+  player->pos.y = 0;
+  player->acc.x = 0;
+  player->acc.y = 0;
+  player->dir = 0;
+  player->sector.x = 0;
+  player->sector.y = 0;
 }

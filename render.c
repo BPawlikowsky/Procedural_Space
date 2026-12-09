@@ -6,7 +6,6 @@ SDL_Color sunColor = {255, 255, 0, 255};
 SDL_Color grey = {100, 100, 100, 255};
 SDL_Window *window = NULL;
 SDL_Renderer *renderer = NULL;
-SDL_Rect systems_rect = {.h = TEX_SIZE, .w = TEX_SIZE};
 
 int init_video(char *title) {
   if (SDL_Init(SDL_INIT_VIDEO) != 0) {
@@ -34,13 +33,14 @@ int init_video(char *title) {
   return 0;
 }
 
-RenderTile generateTexture(int x, int y) {
+RenderTile generateTexture(Allocator *allocator, int x, int y) {
   // SDL_Color red = {255, 0, 0, 255};
   // SDL_Color green = {0, 255, 0, 255};
   // SDL_Color blue = {0, 0, 255, 255};
   // SDL_Color white = {255, 255, 255, 255};
 
-  SDL_Rect *rect = &systems_rect;
+  AllocatorPtr rect_ptr = allocator_alloc(allocator, sizeof(SDL_Rect));
+  SDL_Rect *rect = rect_ptr.ptr;
   SDL_Texture *texture =
       SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
                         SDL_TEXTUREACCESS_STREAMING, TEX_SIZE, TEX_SIZE);
@@ -58,11 +58,11 @@ RenderTile generateTexture(int x, int y) {
   return result;
 }
 
-int initStarMap(Allocator *allocator, int *map, RenderTile **renderTiles) {
+int initRenderTiles(Allocator *allocator, RenderTile **renderTiles) {
   // Initialize render tiles positions
   for (int x = 0; x < STAR_MAP_SIZE; x++) {
     for (int y = 0; y < STAR_MAP_SIZE; y++) {
-      renderTiles[x][y] = generateTexture(x, y);
+      renderTiles[x][y] = generateTexture(allocator, x, y);
     }
   }
   return 0;
@@ -86,24 +86,18 @@ void initShipModel(Allocator *allocator, ship *ship, ShipModel *model,
     model->pointsd[i] = pointd_ptr.ptr;
   }
 
-  model->points[0]->x = (ship->shipSize * camera->zoom);
+  model->points[0]->x = (ship->shipSize);
   model->points[0]->y = 0;
-  model->points[1]->x = -(ship->shipSize * 0.5 * camera->zoom);
-  model->points[1]->y = (ship->shipSize * 0.5 * camera->zoom);
-  model->points[2]->x = -(ship->shipSize * 0.5 * camera->zoom);
-  model->points[2]->y = (ship->shipSize * 0.5 * camera->zoom);
-  model->points[3]->x = -(ship->shipSize * 0.5 * camera->zoom);
-  model->points[3]->y = -(ship->shipSize * 0.5 * camera->zoom);
-  model->points[4]->x = -(ship->shipSize * 0.5 * camera->zoom);
-  model->points[4]->y = -(ship->shipSize * 0.5 * camera->zoom);
-  model->points[5]->x = (ship->shipSize * camera->zoom);
+  model->points[1]->x = -(ship->shipSize * 0.5);
+  model->points[1]->y = (ship->shipSize * 0.5);
+  model->points[2]->x = -(ship->shipSize * 0.5);
+  model->points[2]->y = (ship->shipSize * 0.5);
+  model->points[3]->x = -(ship->shipSize * 0.5);
+  model->points[3]->y = -(ship->shipSize * 0.5);
+  model->points[4]->x = -(ship->shipSize * 0.5);
+  model->points[4]->y = -(ship->shipSize * 0.5);
+  model->points[5]->x = (ship->shipSize);
   model->points[5]->y = 0;
-}
-
-void initPlayer(Allocator *allocator, ship *player, ivec2d *pos) {
-
-  player->pos.x = pos->x;
-  player->pos.y = pos->y;
 }
 
 void render(starSystem **systems, ship *player, Camera *cam, ShipModel *model) {

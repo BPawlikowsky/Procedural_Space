@@ -167,3 +167,36 @@ float testOrbit(circle c, circle sun, double delta) {
   }
   return -1;
 }
+
+starSystem generateSystemTile(Allocator *allocator, ivec2d tilePos, int *map) {
+  switch (map[tilePos.x + (SCREEN_HEIGHT * tilePos.y)]) {
+  case 'S': {
+  } break;
+  case 'R': {
+    return generateSystem(allocator, tilePos, 'R', 10, 3, 3);
+  } break;
+  case 'G': {
+    return generateSystem(allocator, tilePos, 'G', 7, 5, 4);
+  } break;
+  case 'B': {
+    return generateSystem(allocator, tilePos, 'B', 5, 7, 5);
+  } break;
+  case 'W': {
+    return generateSystem(allocator, tilePos, 'W', 4, 10, 6);
+  } break;
+  }
+  starSystem s;
+
+  s.starSize = 0;
+  s.starType = 'S';
+  return s;
+}
+
+void generateSystems(Allocator *allocator, starSystem **system, int *map) {
+  for (int x = 0; x < STAR_MAP_SIZE; x++) {
+    for (int y = 0; y < STAR_MAP_SIZE; y++) {
+      ivec2d pos = {.x = x, .y = y};
+      system[x][y] = generateSystemTile(allocator, pos, map);
+    }
+  }
+}

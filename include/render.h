@@ -37,8 +37,7 @@ void renderTile(starSystem *sSystem, RenderTile *renderTile);
 void clearTexture(SDL_Texture *tex, SDL_Color *color);
 void drawCircle(circle c, ivec3d color, void *pixels, int pitch);
 void cleanup_video();
-int initStarMap(Allocator *allocator, int *map, RenderTile **renderTiles);
-void initPlayer(Allocator *allocator, ship *player, ivec2d *pos);
+int initRenderTiles(Allocator *allocator, RenderTile **renderTiles);
 void render(starSystem **systems, ship *player, Camera *cam, ShipModel *model);
 void updateSize(int arrMax, RenderTile **renderTiles, float zoom);
 void updateTilePos(ship *player, RenderTile **renderTiles, ivec2d tPos,
