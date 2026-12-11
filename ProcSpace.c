@@ -1,4 +1,5 @@
 #include "include/ProcSpace.h"
+#include "include/logger.h"
 #include <stdio.h>
 
 char *title = "Procedural Space";
@@ -18,7 +19,7 @@ void initPlayer(ship *player);
 
 size_t TOTAL_MEM = 1024 * 1024 * 50;
 
-Camera camera = {.arrDim = 2, .arrMax = STAR_MAP_SIZE, .zoom = 1.0f};
+Camera camera = {.arrMax = STAR_MAP_SIZE, .zoom = 0.1f};
 ShipModel shipModel;
 
 int main(void) {
@@ -88,7 +89,7 @@ int main(void) {
 
   initRenderTiles(&allocator, camera.renderTiles);
   initPlayer(&player);
-  initShipModel(&allocator, &player, &shipModel, &camera);
+  initShipModel(&allocator, &player, &shipModel);
 
   printf("initialization finished.\n");
 
@@ -120,10 +121,9 @@ void loop(args *a) {
   lastTick = currentTick;
 
   updateControls(&player, delta, TEX_SIZE);
-  ivec2d tPos = {.x = 0, .y = 0};
-  update(delta, systems, &player, tPos, &camera, &shipModel);
+  update(delta, systems, &player, &camera);
   if (a->frames % 2 == 0) {
-    render(systems, &player, &camera, &shipModel);
+    render(systems, &camera, &player, &shipModel);
   }
 
   // Time tracking
@@ -132,6 +132,7 @@ void loop(args *a) {
   (a->frames)++;
   if (a->milis >= 1.0f) {
     printf("done: %d, frames: %d, milis: %f\n", a->done, a->frames, a->milis);
+    printLog(&camera, &player, systems);
     a->milis = 0.0f;
     a->frames = 0;
   }
@@ -143,11 +144,11 @@ void loop(args *a) {
 }
 
 void initPlayer(ship *player) {
-  player->pos.x = 0;
-  player->pos.y = 0;
-  player->acc.x = 0;
-  player->acc.y = 0;
-  player->dir = 0;
+  player->pos.x = TEX_SIZE / 2.0f;
+  player->pos.y = TEX_SIZE / 2.0f;
+  player->acc.x = 1.0f;
+  player->acc.y = 1.0f;
+  player->dir = 0.0f;
   player->sector.x = 0;
   player->sector.y = 0;
 }

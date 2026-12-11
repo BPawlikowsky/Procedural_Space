@@ -68,9 +68,8 @@ int initRenderTiles(Allocator *allocator, RenderTile **renderTiles) {
   return 0;
 }
 
-void initShipModel(Allocator *allocator, ship *ship, ShipModel *model,
-                   Camera *camera) {
-  ship->shipSize = 15.0;
+void initShipModel(Allocator *allocator, ship *ship, ShipModel *model) {
+  ship->shipSize = 5.0f;
 
   AllocatorPtr points_ptr =
       allocator_alloc(allocator, sizeof(SDL_FPoint *) * 6);
@@ -86,41 +85,25 @@ void initShipModel(Allocator *allocator, ship *ship, ShipModel *model,
     model->pointsd[i] = pointd_ptr.ptr;
   }
 
-  model->points[0]->x = (ship->shipSize);
-  model->points[0]->y = 0;
-  model->points[1]->x = -(ship->shipSize * 0.5);
-  model->points[1]->y = (ship->shipSize * 0.5);
-  model->points[2]->x = -(ship->shipSize * 0.5);
-  model->points[2]->y = (ship->shipSize * 0.5);
-  model->points[3]->x = -(ship->shipSize * 0.5);
-  model->points[3]->y = -(ship->shipSize * 0.5);
-  model->points[4]->x = -(ship->shipSize * 0.5);
-  model->points[4]->y = -(ship->shipSize * 0.5);
-  model->points[5]->x = (ship->shipSize);
-  model->points[5]->y = 0;
-}
+  float x = ship->pos.x;
+  float y = ship->pos.y;
 
-void render(starSystem **systems, ship *player, Camera *cam, ShipModel *model) {
-  // Clear screen
-  SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-  SDL_RenderClear(renderer);
-
-  // updateTilePos(player, systems, tPos, cam->zoom, cam->arrMax);
-  updateSize(cam->arrMax, cam->renderTiles, cam->zoom);
-
-  renderTiles(*systems, cam->renderTiles, cam->arrMax, renderer);
-
-  renderOutline(cam->renderTiles, cam->arrMax, renderer);
-
-  // Render Player
-  renderShip(renderer, model->pointsd);
-
-  SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-  float scale = 0.007;
-  SDL_RenderDrawPoint(renderer, (player->vel.x * scale * cam->zoom) + 400,
-                      (player->vel.y * scale * cam->zoom) + 300);
-  // Render buffer
-  SDL_RenderPresent(renderer);
+  model->points[0]->x = x + (ship->shipSize);
+  model->points[0]->y = y;
+  model->points[1]->x = x - (ship->shipSize * 0.5f);
+  model->points[1]->y = y + (ship->shipSize * 0.5f);
+  model->points[2]->x = x - (ship->shipSize * 0.5f);
+  model->points[2]->y = y + (ship->shipSize * 0.5f);
+  model->points[3]->x = x - (ship->shipSize * 0.5f);
+  model->points[3]->y = y - (ship->shipSize * 0.5f);
+  model->points[4]->x = x - (ship->shipSize * 0.5f);
+  model->points[4]->y = y - (ship->shipSize * 0.5f);
+  model->points[5]->x = x + (ship->shipSize);
+  model->points[5]->y = y;
+  for (int i = 0; i < 6; i++) {
+    model->pointsd[i]->x = model->points[i]->x;
+    model->pointsd[i]->y = model->points[i]->y;
+  }
 }
 
 void renderTiles(starSystem *systems, RenderTile **renderTiles, int arrMax,
@@ -240,50 +223,106 @@ void updateSize(int arrMax, RenderTile **renderTiles, float zoom) {
     }
 }
 
-void updateTilePos(ship *player, RenderTile **renderTiles, ivec2d tPos,
-                   float zoom, int arrMax) {
+void updateTilePos(Camera *cam) {
   int width = TEX_SIZE;
   int height = TEX_SIZE;
-  ivec2d vtemp = tPos;
-  int px = (player->pos.x - (vtemp.x * width)) * zoom;
-  int py = (player->pos.y - (vtemp.y * height)) * zoom;
+  ivec2d vtemp = cam->position;
+  int px = (cam->position.x - (vtemp.x * width)) * cam->zoom;
+  int py = (cam->position.y - (vtemp.y * height)) * cam->zoom;
   int halfWidth = (int)(width / 2);
   int halfHeight = (int)(height / 2);
 
   int arrMin = 0;
-  int arrHalf = (int)((arrMax - 1) / 2);
-  int zero = intRange(-arrHalf, arrHalf, arrMin, arrMax - 1, 0);
+  int arrHalf = (int)((cam->arrMax - 1) / 2);
+  int zero = intRange(-arrHalf, arrHalf, arrMin, cam->arrMax - 1, 0);
   if (zero >= 0) {
-    renderTiles[zero][zero].rect->x =
-        width - px - ((TEX_SIZE - SCREEN_WIDTH) / 2);
-    renderTiles[zero][zero].rect->y =
-        height - py - ((TEX_SIZE - SCREEN_HEIGHT) / 2);
-    renderTiles[zero][zero].rect->x = intRange(0, width, -halfWidth, halfWidth,
-                                               renderTiles[zero][zero].rect->x);
-    renderTiles[zero][zero].rect->y = intRange(
-        0, height, -halfHeight, halfHeight, renderTiles[zero][zero].rect->y);
+    int x = width - px - ((TEX_SIZE - SCREEN_WIDTH) / 2);
+    int y = height - py - ((TEX_SIZE - SCREEN_HEIGHT) / 2);
+    cam->renderTiles[zero][zero].rect->x =
+        intRange(0, width, -halfWidth, halfWidth, x);
+    cam->renderTiles[zero][zero].rect->y =
+        intRange(0, height, -halfHeight, halfHeight, y);
   }
 
-  for (int x = 0; x < arrMax; x++) {
-    for (int y = 0; y < arrMax; y++) {
-      int tempx = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, x);
-      int tempy = intRange(arrMin, arrMax - 1, -arrHalf, arrHalf, y);
+  for (int x = 0; x < cam->arrMax; x++) {
+    for (int y = 0; y < cam->arrMax; y++) {
+      int tempx = intRange(arrMin, cam->arrMax - 1, -arrHalf, arrHalf, x);
+      int tempy = intRange(arrMin, cam->arrMax - 1, -arrHalf, arrHalf, y);
       if (zero >= 0) {
-        renderTiles[x][y].rect->x = renderTiles[zero][zero].rect->x +
-                                    (renderTiles[zero][zero].rect->w * tempx);
-        renderTiles[x][y].rect->y = renderTiles[zero][zero].rect->y +
-                                    (renderTiles[zero][zero].rect->h * tempy);
+        cam->renderTiles[x][y].rect->x =
+            cam->renderTiles[zero][zero].rect->x +
+            (cam->renderTiles[zero][zero].rect->w * tempx);
+        cam->renderTiles[x][y].rect->y =
+            cam->renderTiles[zero][zero].rect->y +
+            (cam->renderTiles[zero][zero].rect->h * tempy);
       }
     }
   }
 }
 
-void updateTextures(starSystem **systems, RenderTile **renderTiles,
-                    int arrMax) {
-  // Prepaire Textures
-  for (int x = 0; x < arrMax; x++) {
-    for (int y = 0; y < arrMax; y++) {
-      renderTile(&systems[x][y], &renderTiles[x][y]);
+void updateShipAngle(ship *p, ShipModel *m) {
+  fvec2d p1 = {m->points[0]->x, m->points[0]->y};
+  fvec2d p2 = {m->points[0]->x + p->vel.x, m->points[0]->y + p->vel.y};
+  static double lastang;
+
+  double angle = atan2(p2.x - p1.x, p1.y - p2.y);
+  SDL_bool cw = SDL_TRUE;
+  if (angle < lastang) {
+    cw = SDL_FALSE;
+  }
+  lastang = angle;
+
+  p1 = fvecNormalize(p1);
+  p2 = fvecNormalize(p2);
+  double dp = fDotProduct(p1, p2);
+  angle = acos(dp);
+
+  for (int i = 0; i < 6; i++) {
+    float x = m->points[i]->x;
+    float y = m->points[i]->y;
+    float px = 0;
+    float py = 0;
+    if (cw) {
+      px = (x * cos(angle)) - (y * sin(angle));
+      py = (x * sin(angle)) + (y * cos(angle));
+    } else {
+      px = (x * cos(angle)) + (y * sin(angle));
+      py = (x * -sin(angle)) + (y * cos(angle));
+    }
+
+    int danger = 100;
+    if (px < danger && py < danger && px > -danger && py > -danger) {
+      m->points[i]->x = px;
+      m->pointsd[i]->x = px + (int)(SCREEN_WIDTH / 2);
+      m->points[i]->y = py;
+      m->pointsd[i]->y = py + (int)(SCREEN_HEIGHT / 2);
+    } else {
+      px = m->points[i]->x;
+      m->pointsd[i]->x = px + (int)(SCREEN_WIDTH / 2);
+      py = m->points[i]->y;
+      m->pointsd[i]->y = py + (int)(SCREEN_HEIGHT / 2);
     }
   }
+}
+
+void render(starSystem **systems, Camera *cam, ship *player, ShipModel *model) {
+  // Clear screen
+  SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+  SDL_RenderClear(renderer);
+
+  // updateShipAngle(player, model);
+  updateTilePos(cam);
+  updateSize(cam->arrMax, cam->renderTiles, cam->zoom);
+
+  renderTiles(*systems, cam->renderTiles, cam->arrMax, renderer);
+
+  renderOutline(cam->renderTiles, cam->arrMax, renderer);
+
+  // Render Player
+  renderShip(renderer, model->pointsd);
+
+  SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+  SDL_RenderDrawPoint(renderer, cam->position.x, cam->position.y);
+  // Render buffer
+  SDL_RenderPresent(renderer);
 }

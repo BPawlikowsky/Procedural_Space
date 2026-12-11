@@ -36,3 +36,21 @@ typedef struct {
   int planetCount;
   circle sun;
 } starSystem;
+
+typedef struct {
+  SDL_Rect *rect;
+  SDL_Texture *texture;
+} RenderTile;
+
+typedef struct {
+  ivec2d sector;
+  ivec2d position;
+  float zoom;
+  int arrMax;
+  RenderTile **renderTiles;
+} Camera;
+
+typedef struct {
+  SDL_FPoint **points;
+  SDL_FPoint **pointsd;
+} ShipModel;

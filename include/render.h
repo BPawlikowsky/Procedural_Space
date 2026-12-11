@@ -6,25 +6,6 @@
 #include "vector.h"
 #include <SDL2/SDL.h>
 
-typedef struct {
-  SDL_Rect *rect;
-  SDL_Texture *texture;
-} RenderTile;
-
-typedef struct {
-  ivec2d sector;
-  ivec2d position;
-  float zoom;
-  int arrMax;
-  int arrDim;
-  RenderTile **renderTiles;
-} Camera;
-
-typedef struct {
-  SDL_FPoint **points;
-  SDL_FPoint **pointsd;
-} ShipModel;
-
 int init_video(char *title);
 // Render
 void renderMap(int *map, SDL_Renderer *renderer);
@@ -38,10 +19,7 @@ void clearTexture(SDL_Texture *tex, SDL_Color *color);
 void drawCircle(circle c, ivec3d color, void *pixels, int pitch);
 void cleanup_video();
 int initRenderTiles(Allocator *allocator, RenderTile **renderTiles);
-void render(starSystem **systems, ship *player, Camera *cam, ShipModel *model);
 void updateSize(int arrMax, RenderTile **renderTiles, float zoom);
-void updateTilePos(ship *player, RenderTile **renderTiles, ivec2d tPos,
-                   float zoom, int arrMax);
-void updateTextures(starSystem **systems, RenderTile **renderTiles, int arrMax);
-void initShipModel(Allocator *allocator, ship *ship, ShipModel *model,
-                   Camera *camera);
+void updateTilePos(Camera *cam);
+void initShipModel(Allocator *allocator, ship *ship, ShipModel *model);
+void render(starSystem **systems, Camera *cam, ship *player, ShipModel *model);

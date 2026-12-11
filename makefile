@@ -1,5 +1,5 @@
 ProcSpace : vector.c utils.c generate.c update.c \
-            render.c ProcSpace.c memory.c
+            render.c ProcSpace.c memory.c logger.c
 	gcc \
 	-lSDL2 -lm -Wall -ggdb \
 	vector.c \
@@ -9,6 +9,7 @@ ProcSpace : vector.c utils.c generate.c update.c \
 	update.c \
 	ProcSpace.c \
 	memory.c \
+	logger.c \
 	-o ProcSpace 
 
 clean : 

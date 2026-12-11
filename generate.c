@@ -70,12 +70,12 @@ starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType,
   tileSys.starType = starType;
   tileSys.starSize = generateRand(starSize - 3, starSize, nState);
 
-  tileSys.sun.pos.x = (int)(TEX_SIZE / 2);
-  tileSys.sun.pos.y = (int)(TEX_SIZE / 2);
+  tileSys.sun.pos.x = (int)(TEX_SIZE / 2.0f);
+  tileSys.sun.pos.y = (int)(TEX_SIZE / 2.0f);
   tileSys.sun.r = tileSys.starSize * 10;
   tileSys.sun.mass = 100000 - (10000 * tileSys.starSize);
-  tileSys.sun.acc.x = tileSys.sun.acc.y = 0;
-  tileSys.sun.vel.x = tileSys.sun.vel.y = 0;
+  tileSys.sun.acc.x = tileSys.sun.acc.y = 0.0f;
+  tileSys.sun.vel.x = tileSys.sun.vel.y = 0.0f;
   tileSys.sun.orbit = 0;
   tileSys.sun.color = color;
 
