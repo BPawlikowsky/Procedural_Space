@@ -73,24 +73,26 @@ void updateControls(ship *player, float delta, int tileSize) {
   player->pos.y += player->vel.y * delta;
 
   // Edge check
-  if (player->pos.x < 0) {
+  if (player->pos.x < 0.0f) {
     SDL_bool isSectorXZero = player->sector.x == 0;
-    player->sector.x = isSectorXZero ? 0 : player->sector.x--;
+    player->sector.x = isSectorXZero ? 0 : player->sector.x - 1;
     player->pos.x = isSectorXZero ? 0 : tileSize;
   }
-  if (player->pos.y < 0) {
+  if (player->pos.y < 0.0f) {
     SDL_bool isSectorYZero = player->sector.y == 0;
-    player->sector.y = isSectorYZero ? 0 : player->sector.y--;
+    player->sector.y = isSectorYZero ? 0 : player->sector.y - 1;
     player->pos.y = isSectorYZero ? 0 : tileSize;
   }
-  if (player->pos.x > TEX_SIZE) {
-    SDL_bool isSectorOutOfBounds = player->sector.x == STAR_MAP_SIZE;
-    player->sector.x = isSectorOutOfBounds ? STAR_MAP_SIZE : player->sector.x++;
+  if (player->pos.x > tileSize) {
+    SDL_bool isSectorOutOfBounds = player->sector.x == STAR_MAP_SIZE - 1;
+    player->sector.x =
+        isSectorOutOfBounds ? STAR_MAP_SIZE : player->sector.x + 1;
     player->pos.x = isSectorOutOfBounds ? STAR_MAP_SIZE : 0;
   }
-  if (player->pos.y > TEX_SIZE) {
-    SDL_bool isSectorOutOfBounds = player->sector.y == STAR_MAP_SIZE;
-    player->sector.y = isSectorOutOfBounds ? STAR_MAP_SIZE : player->sector.y++;
+  if (player->pos.y > tileSize) {
+    SDL_bool isSectorOutOfBounds = player->sector.y == STAR_MAP_SIZE - 1;
+    player->sector.y =
+        isSectorOutOfBounds ? STAR_MAP_SIZE : player->sector.y + 1;
     player->pos.y = isSectorOutOfBounds ? STAR_MAP_SIZE : 0;
   }
 

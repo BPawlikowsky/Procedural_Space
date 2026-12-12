@@ -106,13 +106,13 @@ void initShipModel(Allocator *allocator, ship *ship, ShipModel *model) {
   }
 }
 
-void renderTiles(starSystem *systems, RenderTile **renderTiles, int arrMax,
+void renderTiles(starSystem **systems, RenderTile **renderTiles, int arrMax,
                  SDL_Renderer *renderer) {
   SDL_Color clear = {0, 0, 0, 0};
   for (int x = 0; x < arrMax; x++)
     for (int y = 0; y < arrMax; y++) {
       clearTexture(renderTiles[x][y].texture, &clear);
-      renderTile(systems, &renderTiles[x][y]);
+      renderTile(&systems[x][y], &renderTiles[x][y]);
       SDL_RenderCopy(renderer, renderTiles[x][y].texture, NULL,
                      renderTiles[x][y].rect);
     }
@@ -314,7 +314,7 @@ void render(starSystem **systems, Camera *cam, ship *player, ShipModel *model) {
   updateTilePos(cam);
   updateSize(cam->arrMax, cam->renderTiles, cam->zoom);
 
-  renderTiles(*systems, cam->renderTiles, cam->arrMax, renderer);
+  renderTiles(systems, cam->renderTiles, cam->arrMax, renderer);
 
   renderOutline(cam->renderTiles, cam->arrMax, renderer);
 

@@ -2,17 +2,14 @@
 #include "config.h"
 #include "datatypes.h"
 #include "memory.h"
-#include "render.h"
 #include "utils.h"
 #include "vector.h"
 
 // Updates
-void updateTileCirclesPos(starSystem **systems, double delta, int arrMax);
 int updateTPos(Camera *cam, starSystem **systems);
 void updateTileCirclesPos(starSystem **systems, double delta, int arrMax);
 void updateCircle(circle *c, double delta, circle sun);
 void updateVelocity(circle *c, double delta);
-void updateShipAngle(ship *p, ShipModel *shipModel);
 void updatePlayerGrav(ship *player, starSystem **systems, int arrMax,
                       double delta);
 // updates-controls
