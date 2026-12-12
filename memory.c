@@ -32,14 +32,16 @@ AllocatorPtr allocator_alloc(Allocator *allocator, size_t size) {
 
 void allocator_free(Allocator *allocator, AllocatorPtr ptr) {
   size_t item_index = 0;
+  bool isFound = false;
   for (int i = allocator->items_size - 1; i >= 0; i--) {
     if (allocator->items[i].ptr == ptr.ptr) {
       item_index = i;
+      isFound = true;
     }
   }
-  if (item_index == 0 && item_index < allocator->items_size - 1) {
+  if (isFound == true && item_index < allocator->items_size - 1) {
     AllocatorPtr next = allocator->items[item_index + 1];
-    memcpy(ptr.ptr, next.ptr, next.size);
+    memmove(ptr.ptr, next.ptr, next.size);
   }
 
   allocator->items_size--;

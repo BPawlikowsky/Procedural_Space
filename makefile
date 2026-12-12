@@ -1,7 +1,7 @@
 CC      = gcc
 CFLAGS  = -Wall -Wextra -Wpointer-arith -Wstrict-prototypes \
           -Wtautological-unsigned-zero-compare \
-					-Wpedantic \
+					-Wpedantic -fsanitize=address \
           -Wtautological-type-limit-compare -g
 LDLIBS  = -lSDL2 -lm
 
