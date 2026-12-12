@@ -24,35 +24,35 @@ ShipModel shipModel;
 
 int main(void) {
   Allocator allocator = allocator_init(TOTAL_MEM);
-  AllocatorPtr *systems_ptr =
+  AllocatorPtr systems_ptr =
       allocator_alloc(&allocator, sizeof(starSystem *) * STAR_MAP_SIZE);
-  if (systems_ptr->size == 0) {
+  if (systems_ptr.size == 0) {
     printf("Could not allocate systems");
   }
-  systems = systems_ptr->ptr;
+  systems = systems_ptr.ptr;
 
-  AllocatorPtr *map_ptr =
+  AllocatorPtr map_ptr =
       allocator_alloc(&allocator, sizeof(int) * TEX_SIZE * TEX_SIZE);
-  if (map_ptr->size == 0) {
+  if (map_ptr.size == 0) {
     printf("Could not allocate map\n");
   }
-  map = map_ptr->ptr;
+  map = map_ptr.ptr;
 
-  AllocatorPtr *render_tiles_ptr =
+  AllocatorPtr render_tiles_ptr =
       allocator_alloc(&allocator, sizeof(RenderTile *) * STAR_MAP_SIZE);
 
-  camera.renderTiles = render_tiles_ptr->ptr;
+  camera.renderTiles = render_tiles_ptr.ptr;
 
   for (int i = 0; i < STAR_MAP_SIZE; i++) {
-    AllocatorPtr *ptr =
+    AllocatorPtr ptr =
         allocator_alloc(&allocator, sizeof(starSystem) * STAR_MAP_SIZE);
-    AllocatorPtr *tile_ptr =
+    AllocatorPtr tile_ptr =
         allocator_alloc(&allocator, sizeof(RenderTile) * STAR_MAP_SIZE);
-    if (ptr == NULL || tile_ptr == NULL) {
+    if (ptr.size == 0 || tile_ptr.size == 0) {
       printf("Could not allocate system no. %i\n", i);
     }
-    systems[i] = ptr->ptr;
-    camera.renderTiles[i] = tile_ptr->ptr;
+    systems[i] = ptr.ptr;
+    camera.renderTiles[i] = tile_ptr.ptr;
   }
 
   // Init Video
@@ -94,8 +94,8 @@ int main(void) {
   printf("initialization finished.\n");
 
   SDL_bool done = SDL_FALSE;
-  AllocatorPtr *args_ptr = allocator_alloc(&allocator, sizeof(args));
-  args *a = args_ptr->ptr;
+  AllocatorPtr args_ptr = allocator_alloc(&allocator, sizeof(args));
+  args *a = args_ptr.ptr;
   a->done = done;
   a->frames = frames;
   a->milis = milis;

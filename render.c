@@ -39,8 +39,8 @@ RenderTile generateTexture(Allocator *allocator, int x, int y) {
   // SDL_Color blue = {0, 0, 255, 255};
   // SDL_Color white = {255, 255, 255, 255};
 
-  AllocatorPtr *rect_ptr = allocator_alloc(allocator, sizeof(SDL_Rect));
-  SDL_Rect *rect = rect_ptr->ptr;
+  AllocatorPtr rect_ptr = allocator_alloc(allocator, sizeof(SDL_Rect));
+  SDL_Rect *rect = rect_ptr.ptr;
   SDL_Texture *texture =
       SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
                         SDL_TEXTUREACCESS_STREAMING, TEX_SIZE, TEX_SIZE);
@@ -71,18 +71,18 @@ int initRenderTiles(Allocator *allocator, RenderTile **renderTiles) {
 void initShipModel(Allocator *allocator, ship *ship, ShipModel *model) {
   ship->shipSize = 5.0f;
 
-  AllocatorPtr *points_ptr =
+  AllocatorPtr points_ptr =
       allocator_alloc(allocator, sizeof(SDL_FPoint *) * 6);
-  model->points = points_ptr->ptr;
-  AllocatorPtr *pointsd_ptr =
+  model->points = points_ptr.ptr;
+  AllocatorPtr pointsd_ptr =
       allocator_alloc(allocator, sizeof(SDL_FPoint *) * 6);
-  model->pointsd = pointsd_ptr->ptr;
+  model->pointsd = pointsd_ptr.ptr;
 
   for (int i = 0; i < 6; i++) {
-    AllocatorPtr *point_ptr = allocator_alloc(allocator, sizeof(SDL_FPoint));
-    model->points[i] = point_ptr->ptr;
-    AllocatorPtr *pointd_ptr = allocator_alloc(allocator, sizeof(SDL_FPoint));
-    model->pointsd[i] = pointd_ptr->ptr;
+    AllocatorPtr point_ptr = allocator_alloc(allocator, sizeof(SDL_FPoint));
+    model->points[i] = point_ptr.ptr;
+    AllocatorPtr pointd_ptr = allocator_alloc(allocator, sizeof(SDL_FPoint));
+    model->pointsd[i] = pointd_ptr.ptr;
   }
 
   float x = ship->pos.x;

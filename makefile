@@ -1,9 +1,10 @@
 CC      = gcc
 CFLAGS  = -Wall -Wextra -Wpointer-arith -Wstrict-prototypes \
           -Wtautological-unsigned-zero-compare \
-					-Wpedantic -fsanitize=address \
+					-Wpedantic \
           -Wtautological-type-limit-compare -g
 LDLIBS  = -lSDL2 -lm
+TEST_FLAGS =  -fsanitize=address
 DEPS = vector.c \
 	utils.c \
 	render.c \
@@ -21,6 +22,7 @@ clean :
 	rm ./ProcSpace
 
 tests : tests/test_memory.c
-	${CC} ${DEPS} ${TEST_FILES} tests/test_runner.c ${LDLIBS} ${CFLAGS} -o test_runner
+	${CC} ${DEPS} ${TEST_FILES} tests/test_runner.c \
+	${LDLIBS} ${CFLAGS} ${TEST_FLAGS} -o test_runner
 test :
 	./test_runner

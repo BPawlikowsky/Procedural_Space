@@ -34,7 +34,7 @@ float zoomCalc(ship *player) {
                     (player->vel.x > player->vel.y) ? player->vel.x
                                                     : player->vel.y);
 }
-void showTileInfo(int arrMax, starSystem*** systems) {
+void showTileInfo(int arrMax, starSystem ***systems) {
   for (int y = 0; y < arrMax; y++) {
     for (int x = 0; x < arrMax; x++) {
       printf("%c ", systems[x][y]->starType);
@@ -47,12 +47,12 @@ void showTileInfo(int arrMax, starSystem*** systems) {
 int intRange(int oldMin, int oldMax, int newMin, int newMax, int value) {
   int oldRange = oldMax - oldMin;
   int newRange = newMax - newMin;
-  return (((value-oldMin)*newRange)/oldRange) + newMin;
+  return (((value - oldMin) * newRange) / oldRange) + newMin;
 }
 
-float floatRange(float oldMin, float oldMax, float newMin, float newMax, float value) {
+float floatRange(float oldMin, float oldMax, float newMin, float newMax,
+                 float value) {
   float oldRange = oldMax - oldMin;
   float newRange = newMax - newMin;
-  return (((value-oldMin)*newRange)/oldRange) + newMin;
+  return (((value - oldMin) * newRange) / oldRange) + newMin;
 }
-

@@ -13,50 +13,49 @@ void test_allocator_free(void) {
   IntArray a, b, c;
 
   a.size = 3;
-  AllocatorPtr *a_ptr = allocator_alloc(&allocator, sizeof(int) * a.size);
-  a.items = a_ptr->ptr;
+  AllocatorPtr a_ptr = allocator_alloc(&allocator, sizeof(int) * a.size);
+  a.items = a_ptr.ptr;
   a.items[0] = 1;
   a.items[1] = 2;
   a.items[2] = 3;
 
   b.size = 5;
-  AllocatorPtr *b_ptr = allocator_alloc(&allocator, sizeof(int) * b.size);
-  b.items = b_ptr->ptr;
+  AllocatorPtr b_ptr = allocator_alloc(&allocator, sizeof(int) * b.size);
+  b.items = b_ptr.ptr;
   b.items[0] = 4;
   b.items[1] = 5;
   b.items[2] = 6;
 
   c.size = 10;
-  AllocatorPtr *c_ptr = allocator_alloc(&allocator, sizeof(int) * c.size);
-  c.items = c_ptr->ptr;
+  AllocatorPtr c_ptr = allocator_alloc(&allocator, sizeof(int) * c.size);
+  c.items = c_ptr.ptr;
   c.items[0] = 7;
   c.items[1] = 8;
   c.items[2] = 9;
 
-  assert(a_ptr != NULL);
-  assert(b_ptr != NULL);
-  assert(c_ptr != NULL);
+  assert(a_ptr.size != 0);
+  assert(b_ptr.size != 0);
+  assert(c_ptr.size != 0);
+
+  size_t size = allocator.size;
 
   // When
+  allocator_free(&allocator);
 
-  for (int i = 0; i < 3; i++)
-    printf("b.items[%i]: %i\n", i, b.items[i]);
-  for (int i = 0; i < 3; i++)
-    printf("c.items[%i]: %i\n", i, c.items[i]);
-  allocator_free(&allocator, a_ptr);
+  assert(allocator.items_size == 2);
+  assert(size - c_ptr.size == allocator.size);
+  size = size - c_ptr.size;
 
-  // Then
-  assert(b.size == 5);
-  for (int i = 0; i < 3; i++)
-    printf("b.items[%i]: %i\n", i, b.items[i]);
-  for (int i = 0; i < 3; i++)
-    printf("c.items[%i]: %i\n", i, c.items[i]);
-  assert(b.items[0] == 4);
-  assert(b.items[1] == 5);
-  assert(b.items[2] == 6);
-  assert(c.size == 10);
-  assert(c.items[0] == 7);
-  assert(c.items[1] == 8);
-  assert(c.items[2] == 9);
+  IntArray d;
+  d.size = 10;
+  AllocatorPtr d_ptr = allocator_alloc(&allocator, sizeof(int) * d.size);
+
+  assert(d_ptr.size != 0);
+
+  d.items = d_ptr.ptr;
+
+  assert(allocator.items_size == 3);
+  assert(size + d_ptr.size == allocator.size);
+
   printf("test_allocator_free: PASSED\n");
 }
