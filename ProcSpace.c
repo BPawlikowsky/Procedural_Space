@@ -105,9 +105,6 @@ int main(void) {
   }
 
   cleanup_video();
-  allocator_free(&allocator, args_ptr);
-  allocator_free(&allocator, map_ptr);
-  allocator_free(&allocator, systems_ptr);
   allocator_destroy(&allocator);
   return 0;
 }

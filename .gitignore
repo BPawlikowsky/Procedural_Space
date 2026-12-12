@@ -1,9 +1,11 @@
-ProcSpace
 *.o
 procspace.js
 procspace.html
 procspace.wasm
 .DS_Store
+ProcSpace
 ProcSpace.dSYM
 .vscode
 map.txt
+test_runner
+test_runner.dSYM
