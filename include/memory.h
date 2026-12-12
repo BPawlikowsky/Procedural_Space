@@ -16,6 +16,6 @@ typedef struct {
 } Allocator;
 
 Allocator allocator_init(size_t size);
-AllocatorPtr allocator_alloc(Allocator *allocator, size_t size);
-void allocator_free(Allocator *allocator, AllocatorPtr ptr);
+AllocatorPtr *allocator_alloc(Allocator *allocator, size_t size);
+void allocator_free(Allocator *allocator, AllocatorPtr *ptr);
 void allocator_destroy(Allocator *allocator);

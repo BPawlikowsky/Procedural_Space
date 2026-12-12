@@ -80,13 +80,13 @@ starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType,
   tileSys.sun.color = color;
 
   tileSys.planetCount = generateRand(1, planetCount, nState);
-  AllocatorPtr planets_ptr =
+  AllocatorPtr *planets_ptr =
       allocator_alloc(allocator, sizeof(planet *) * tileSys.planetCount);
-  tileSys.planets = planets_ptr.ptr;
+  tileSys.planets = planets_ptr->ptr;
 
   for (int i = 0; i < tileSys.planetCount; i++) {
-    AllocatorPtr planet_ptr = allocator_alloc(allocator, sizeof(planet));
-    planet *tempPlanet = planet_ptr.ptr;
+    AllocatorPtr *planet_ptr = allocator_alloc(allocator, sizeof(planet));
+    planet *tempPlanet = planet_ptr->ptr;
     tempPlanet->size = generateRand(1, planetSize, nState + i);
     int l =
         (generateRand(75, (int)(TEX_SIZE / 2) - planetSize * 10, nState + i));
