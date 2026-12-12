@@ -57,5 +57,6 @@ void test_allocator_free(void) {
   assert(allocator.items_size == 3);
   assert(size + d_ptr.size == allocator.size);
 
+  allocator_destroy(&allocator);
   printf("test_allocator_free: PASSED\n");
 }

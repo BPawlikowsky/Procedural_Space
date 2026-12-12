@@ -34,6 +34,9 @@ AllocatorPtr allocator_alloc(Allocator *allocator, size_t size) {
  * Frees only the last item, LIFO
  */
 void allocator_free(Allocator *allocator) {
+  if (allocator->size == 0) {
+    return;
+  }
   AllocatorPtr last = allocator->items[allocator->items_size - 1];
   allocator->items_size--;
   allocator->size -= last.size;
