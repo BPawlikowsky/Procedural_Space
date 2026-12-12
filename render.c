@@ -209,7 +209,7 @@ void drawCircle(circle c, ivec3d color, void *pixels, int pitch) {
     }
 }
 
-void cleanup_video() {
+void cleanup_video(void) {
   SDL_DestroyRenderer(renderer);
   SDL_DestroyWindow(window);
   SDL_Quit();

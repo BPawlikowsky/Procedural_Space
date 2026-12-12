@@ -10,7 +10,7 @@ typedef struct {
 typedef struct {
   size_t size;
   size_t capacity;
-  void *buffer;
+  unsigned char *buffer;
   AllocatorPtr *items;
   size_t items_size;
 } Allocator;

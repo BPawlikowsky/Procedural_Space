@@ -26,7 +26,7 @@ int main(void) {
   Allocator allocator = allocator_init(TOTAL_MEM);
   AllocatorPtr systems_ptr =
       allocator_alloc(&allocator, sizeof(starSystem *) * STAR_MAP_SIZE);
-  if (systems_ptr.size < 0) {
+  if (systems_ptr.size == 0) {
     printf("Could not allocate systems");
   }
   systems = systems_ptr.ptr;

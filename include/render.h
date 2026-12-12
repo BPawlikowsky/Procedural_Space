@@ -17,7 +17,7 @@ void renderShip(SDL_Renderer *renderer, SDL_FPoint **points);
 void renderTile(starSystem *sSystem, RenderTile *renderTile);
 void clearTexture(SDL_Texture *tex, SDL_Color *color);
 void drawCircle(circle c, ivec3d color, void *pixels, int pitch);
-void cleanup_video();
+void cleanup_video(void);
 int initRenderTiles(Allocator *allocator, RenderTile **renderTiles);
 void updateSize(int arrMax, RenderTile **renderTiles, float zoom);
 void updateTilePos(Camera *cam);

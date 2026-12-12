@@ -31,13 +31,13 @@ AllocatorPtr allocator_alloc(Allocator *allocator, size_t size) {
 }
 
 void allocator_free(Allocator *allocator, AllocatorPtr ptr) {
-  size_t item_index = -1;
+  size_t item_index = 0;
   for (int i = allocator->items_size - 1; i >= 0; i--) {
     if (allocator->items[i].ptr == ptr.ptr) {
       item_index = i;
     }
   }
-  if (item_index > -1 && item_index < allocator->items_size - 1) {
+  if (item_index == 0 && item_index < allocator->items_size - 1) {
     AllocatorPtr next = allocator->items[item_index + 1];
     memcpy(ptr.ptr, next.ptr, next.size);
   }
