@@ -1,8 +1,8 @@
 #pragma once
-#include "config.h"
+#include "config.h" // IWYU pragma: keep
 #include "datatypes.h"
 #include "memory.h"
-#include "utils.h"
+#include "utils.h" // IWYU pragma: keep
 #include "vector.h"
 #include <SDL2/SDL.h>
 
