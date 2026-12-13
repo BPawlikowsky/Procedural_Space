@@ -33,15 +33,6 @@ float zoomCalc(ship *player) {
     return floatRange(0, 100, nMaxZoom, nMinZoom,
                       (player->vel.x > player->vel.y) ? player->vel.x : player->vel.y);
 }
-void showTileInfo(int arrMax, starSystem ***systems) {
-    for (int y = 0; y < arrMax; y++) {
-        for (int x = 0; x < arrMax; x++) {
-            printf("%c ", systems[x][y]->starType);
-        }
-        printf("\n");
-    }
-    puts("---------------------------------------------");
-}
 
 int intRange(int oldMin, int oldMax, int newMin, int newMax, int value) {
     int oldRange = oldMax - oldMin;

@@ -9,4 +9,3 @@ int generateRand(int nMin, int nMax, uint32_t nState);
 uint32_t Lehmer32(uint32_t state);
 void gravity(circle *c, circle sun);
 float zoomCalc(ship *player);
-void showTileInfo(int arrMax, starSystem ***systems);
