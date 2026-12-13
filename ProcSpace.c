@@ -1,4 +1,5 @@
 #include "include/ProcSpace.h"
+#include "include/gamelog.h"
 #include "include/logger.h"
 #include <stdio.h>
 

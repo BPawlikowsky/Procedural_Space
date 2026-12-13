@@ -12,11 +12,12 @@ DEPS = vector.c \
 	generate.c \
 	update.c \
 	memory.c \
-	logger.c 
+	logger.c \
+	gamelog.c
 TEST_FILES = tests/test_memory.c
 
 ProcSpace : vector.c utils.c generate.c update.c \
-            render.c ProcSpace.c memory.c logger.c
+            render.c ProcSpace.c memory.c logger.c gamelog.c
 	${CC} ProcSpace.c ${DEPS} ${LDLIBS} ${CFLAGS} -o ProcSpace 
 
 clean : 
