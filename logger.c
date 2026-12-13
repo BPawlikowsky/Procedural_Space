@@ -14,4 +14,23 @@ void printLog(const Camera *cam, const ship *ship, starSystem **system,
     printf("posOnMap[0][0]=(%i,%i) [%i][%i]=(%i,%i)\n", system[0][0].posOnMap.x,
            system[0][0].posOnMap.y, lastSector, lastSector,
            system[lastSector][lastSector].posOnMap.x, system[lastSector][lastSector].posOnMap.y);
+    printf("allocator capacity: %zu, size: %zu, items: %zu\n", allocator->capacity, allocator->size,
+           allocator->items_size);
+}
+
+void logDebug(const char *str, ...) {
+    va_list args;
+
+    va_start(args, str);
+    printf(str, args);
+}
+
+void logSystemGrid(int arrMax, starSystem ***systems) {
+    for (int y = 0; y < arrMax; y++) {
+        for (int x = 0; x < arrMax; x++) {
+            printf("%c ", systems[x][y]->starType);
+        }
+        printf("\n");
+    }
+    puts("---------------------------------------------");
 }
