@@ -55,3 +55,11 @@ typedef struct {
   SDL_FPoint **points;
   SDL_FPoint **pointsd;
 } ShipModel;
+
+typedef struct {
+  bool left;
+  bool right;
+  bool up;
+  bool down;
+  bool quit;
+} Input;

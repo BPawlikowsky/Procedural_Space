@@ -48,18 +48,18 @@ int updateTPos(Camera *cam, starSystem **systems) {
   return 0;
 }
 
-void updateControls(ship *player, float delta, int tileSize) {
+void updateControls(ship *player, const Input *input, float delta,
+                    int tileSize) {
   int accel = 200;
-  const Uint8 *state = SDL_GetKeyboardState(NULL);
   float velMag = fvecMagnatudeGet(player->vel);
 
-  if (state[SDL_SCANCODE_UP] && velMag < nTopSpeed) {
+  if (input->up && velMag < nTopSpeed) {
     player->acc.y -= accel;
-  } else if (state[SDL_SCANCODE_DOWN] && velMag < nTopSpeed) {
+  } else if (input->down && velMag < nTopSpeed) {
     player->acc.y += accel;
-  } else if (state[SDL_SCANCODE_LEFT] && velMag < nTopSpeed) {
+  } else if (input->left && velMag < nTopSpeed) {
     player->acc.x -= accel;
-  } else if (state[SDL_SCANCODE_RIGHT] && velMag < nTopSpeed) {
+  } else if (input->right && velMag < nTopSpeed) {
     player->acc.x += accel;
   } else if (player->vel.x != 0 || player->vel.y != 0) {
     player->acc.x -= floorf(player->vel.x * 0.01);
