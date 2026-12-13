@@ -1,6 +1,0 @@
--I
-/usr/local/include/
--lSDL2
--lm
--Wall
--Werror
