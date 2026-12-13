@@ -9,8 +9,7 @@
 int init_video(char *title);
 // Render
 void renderMap(int *map, SDL_Renderer *renderer);
-void renderOutline(RenderTile **renderTiles, int arrMax,
-                   SDL_Renderer *renderer);
+void renderOutline(RenderTile **renderTiles, int arrMax, SDL_Renderer *renderer);
 void renderTiles(starSystem **systems, RenderTile **renderTiles, int arrMax,
                  SDL_Renderer *renderer);
 void renderShip(SDL_Renderer *renderer, SDL_FPoint **points);

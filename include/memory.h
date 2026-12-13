@@ -3,16 +3,16 @@
 #include "datatypes.h"
 
 typedef struct {
-  void *ptr;
-  size_t size;
+    void *ptr;
+    size_t size;
 } AllocatorPtr;
 
 typedef struct {
-  size_t size;
-  size_t capacity;
-  unsigned char *buffer;
-  AllocatorPtr *items;
-  size_t items_size;
+    size_t size;
+    size_t capacity;
+    unsigned char *buffer;
+    AllocatorPtr *items;
+    size_t items_size;
 } Allocator;
 
 Allocator allocator_init(size_t size);

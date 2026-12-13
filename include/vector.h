@@ -2,17 +2,17 @@
 #include <math.h>
 
 typedef struct {
-  int x;
-  int y;
+    int x;
+    int y;
 } ivec2d;
 typedef struct {
-  float x;
-  float y;
+    float x;
+    float y;
 } fvec2d;
 typedef struct {
-  int x;
-  int y;
-  int z;
+    int x;
+    int y;
+    int z;
 } ivec3d;
 
 int ivecDistance(ivec2d vec1, ivec2d vec2);

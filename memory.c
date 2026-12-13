@@ -3,46 +3,46 @@
 size_t ALLOCATOR_ITEMS_SIZE = 1024;
 
 Allocator allocator_init(size_t size) {
-  Allocator result = {.size = 0,
-                      .capacity = size,
-                      .buffer = malloc(size),
-                      .items_size = 0,
-                      .items = (AllocatorPtr *)malloc(sizeof(AllocatorPtr) *
-                                                      ALLOCATOR_ITEMS_SIZE)};
-  return result;
+    Allocator result = {.size = 0,
+                        .capacity = size,
+                        .buffer = malloc(size),
+                        .items_size = 0,
+                        .items =
+                            (AllocatorPtr *)malloc(sizeof(AllocatorPtr) * ALLOCATOR_ITEMS_SIZE)};
+    return result;
 }
 
 AllocatorPtr allocator_alloc(Allocator *allocator, size_t size) {
-  AllocatorPtr result = {.ptr = NULL, .size = 0};
-  if ((allocator->size + size) > allocator->capacity ||
-      allocator->items_size == ALLOCATOR_ITEMS_SIZE) {
-    printf("Could not allocate memory:\nCapacity: %lu\nSize: %lu\nRequested: "
-           "%lu\n",
-           allocator->capacity, allocator->size, size);
-    return result;
-  }
+    AllocatorPtr result = {.ptr = NULL, .size = 0};
+    if ((allocator->size + size) > allocator->capacity ||
+        allocator->items_size == ALLOCATOR_ITEMS_SIZE) {
+        printf("Could not allocate memory:\nCapacity: %lu\nSize: %lu\nRequested: "
+               "%lu\n",
+               allocator->capacity, allocator->size, size);
+        return result;
+    }
 
-  result.ptr = &allocator->buffer[allocator->size];
-  result.size = size;
-  allocator->size += size;
-  allocator->items[allocator->items_size++] = result;
+    result.ptr = &allocator->buffer[allocator->size];
+    result.size = size;
+    allocator->size += size;
+    allocator->items[allocator->items_size++] = result;
 
-  return allocator->items[allocator->items_size - 1];
+    return allocator->items[allocator->items_size - 1];
 }
 
 /**
  * Frees only the last item, LIFO
  */
 void allocator_free(Allocator *allocator) {
-  if (allocator->items_size == 0) {
-    return;
-  }
-  AllocatorPtr last = allocator->items[allocator->items_size - 1];
-  allocator->items_size--;
-  allocator->size -= last.size;
+    if (allocator->items_size == 0) {
+        return;
+    }
+    AllocatorPtr last = allocator->items[allocator->items_size - 1];
+    allocator->items_size--;
+    allocator->size -= last.size;
 }
 
 void allocator_destroy(Allocator *allocator) {
-  free(allocator->buffer);
-  free(allocator->items);
+    free(allocator->buffer);
+    free(allocator->items);
 }
