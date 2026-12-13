@@ -12,12 +12,13 @@ typedef struct {
     bool done;
     int frames;
     double milis;
+    Allocator *allocator;
 } args;
 
 void loop(args *a);
 void initPlayer(ship *player);
 
-size_t TOTAL_MEM = 1024 * 1024 * 50;
+size_t TOTAL_MEM = 1024 * 1024 * 42;
 
 Camera camera = {.arrMax = STAR_MAP_SIZE, .zoom = 0.1f};
 ShipModel shipModel;
@@ -27,13 +28,13 @@ int main(void) {
     Allocator allocator = allocator_init(TOTAL_MEM);
     AllocatorPtr systems_ptr = allocator_alloc(&allocator, sizeof(starSystem *) * STAR_MAP_SIZE);
     if (systems_ptr.size == 0) {
-        printf("Could not allocate systems");
+        logDebug("Could not allocate systems");
     }
     systems = systems_ptr.ptr;
 
     AllocatorPtr map_ptr = allocator_alloc(&allocator, sizeof(int) * TEX_SIZE * TEX_SIZE);
     if (map_ptr.size == 0) {
-        printf("Could not allocate map\n");
+        logDebug("Could not allocate map\n");
     }
     map = map_ptr.ptr;
 
@@ -46,7 +47,7 @@ int main(void) {
         AllocatorPtr ptr = allocator_alloc(&allocator, sizeof(starSystem) * STAR_MAP_SIZE);
         AllocatorPtr tile_ptr = allocator_alloc(&allocator, sizeof(RenderTile) * STAR_MAP_SIZE);
         if (ptr.size == 0 || tile_ptr.size == 0) {
-            printf("Could not allocate system no. %i\n", i);
+            logDebug("Could not allocate system no. %i\n", i);
         }
         systems[i] = ptr.ptr;
         camera.renderTiles[i] = tile_ptr.ptr;
@@ -54,11 +55,11 @@ int main(void) {
 
     // Init Video
     if (init_video(title)) {
-        printf("Could not initialize video!\n");
+        logDebug("Could not initialize video!\n");
         return 1;
     }
 
-    printf("%i\n", *map);
+    logDebug("%i\n", *map);
 
     // Generate "galaxy" map from nState seed
     generateMap(map);
@@ -67,7 +68,7 @@ int main(void) {
     FILE *fp = fopen(path, "w");
 
     if (fp == NULL) {
-        printf("Could not open generateMap.txt");
+        logDebug("Could not open generateMap.txt");
         return -1;
     }
 
@@ -88,7 +89,7 @@ int main(void) {
     initPlayer(&player);
     initShipModel(&allocator, &player, &shipModel);
 
-    printf("initialization finished.\n");
+    logDebug("initialization finished.\n");
 
     bool done = false;
     AllocatorPtr args_ptr = allocator_alloc(&allocator, sizeof(args));
@@ -96,6 +97,7 @@ int main(void) {
     a->done = done;
     a->frames = frames;
     a->milis = milis;
+    a->allocator = &allocator;
 
     while (a->done == SDL_FALSE) {
         loop(a);
@@ -143,8 +145,8 @@ void loop(args *a) {
     (a->milis) += delta * 100;
     (a->frames)++;
     if (a->milis >= 1.0f) {
-        printf("done: %d, frames: %d, milis: %f\n", a->done, a->frames, a->milis);
-        printLog(&camera, &player, systems);
+        logDebug("done: %d, frames: %d, milis: %f\n", a->done, a->frames, a->milis);
+        printLog(&camera, &player, systems, a->allocator);
         a->milis = 0.0f;
         a->frames = 0;
     }

@@ -1,6 +1,8 @@
 #include "include/logger.h"
+#include <stdio.h>
 
-void printLog(Camera *cam, ship *ship, starSystem **system) {
+void printLog(const Camera *cam, const ship *ship, starSystem **system,
+              const Allocator *allocator) {
     printf("Camera arrMax: %i | position: (%i, %i) | sector: (%i, "
            "%i) | zoom: %f\n",
            cam->arrMax, cam->position.x, cam->position.y, cam->sector.x, cam->sector.y, cam->zoom);
