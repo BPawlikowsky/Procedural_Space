@@ -78,26 +78,26 @@ void updateControls(ship *player, const Input *input, float delta, int tileSize)
 void updatePlayerGrav(ship *player, starSystem **systems, double delta) {
     for (int x = 0; x < STAR_MAP_SIZE; x++) {
         for (int y = 0; y < STAR_MAP_SIZE; y++) {
-            starSystem system = systems[x][y];
-            if (system.starSize != 0) {
+            const starSystem *system = &systems[x][y];
+            if (system->starSize != 0) {
                 circle c;
-                c.pos.x = player->pos.x - (system.posOnMap.x * TEX_SIZE);
-                c.pos.y = player->pos.y - (system.posOnMap.y * TEX_SIZE);
+                c.pos.x = player->pos.x - (system->posOnMap.x * TEX_SIZE);
+                c.pos.y = player->pos.y - (system->posOnMap.y * TEX_SIZE);
                 c.acc.x = c.acc.y = c.vel.x = c.vel.y = 0;
                 c.mass = 10;
                 circle *cp = &c;
-                gravity(cp, system.sun);
+                gravity(cp, system->sun);
                 player->acc.x += c.acc.x * 0.1;
                 player->acc.y += c.acc.y * 0.1;
                 player->vel.x += player->acc.x;
                 player->vel.y += player->acc.y;
-                for (int p = 0; p < system.planetCount; p++) {
-                    c.pos.x = player->pos.x - (system.posOnMap.x * TEX_SIZE);
-                    c.pos.y = player->pos.y - (system.posOnMap.y * TEX_SIZE);
+                for (int p = 0; p < system->planetCount; p++) {
+                    c.pos.x = player->pos.x - (system->posOnMap.x * TEX_SIZE);
+                    c.pos.y = player->pos.y - (system->posOnMap.y * TEX_SIZE);
                     c.acc.x = c.acc.y = c.vel.x = c.vel.y = 0;
                     c.mass = 10;
                     cp = &c;
-                    gravity(cp, system.planets[p]->c);
+                    gravity(cp, system->planets[p]->c);
                     player->acc.x += c.acc.x;
                     player->acc.y += c.acc.y;
                     player->vel.x += player->acc.x;
@@ -111,7 +111,7 @@ void updatePlayerGrav(ship *player, starSystem **systems, double delta) {
 }
 
 void update(double delta, starSystem **systems, ship *player) {
-    updatePlayerGrav(player, systems, delta);
+    // updatePlayerGrav(player, systems, delta);
 
     updateTileCirclesPos(systems, delta);
 }
