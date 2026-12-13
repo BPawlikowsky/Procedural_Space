@@ -133,7 +133,7 @@ void loop(args *a) {
     }
 
     updateControls(&player, &input, delta, TEX_SIZE);
-    update(delta, systems, &player, &camera);
+    update(delta, systems, &player);
     if (a->frames % 2 == 0) {
         render(systems, &camera, &player, &shipModel);
     }
