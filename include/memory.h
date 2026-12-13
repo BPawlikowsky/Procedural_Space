@@ -1,6 +1,7 @@
 #pragma once
 #include "config.h"    // IWYU pragma: keep
 #include "datatypes.h" // IWYU pragma: keep
+#include <stdlib.h>
 
 typedef struct {
     void *ptr;

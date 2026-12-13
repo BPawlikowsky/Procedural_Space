@@ -1,5 +1,6 @@
 #include "../include/memory.h"
 #include <assert.h>
+#include <stdio.h>
 
 typedef struct {
     int *items;

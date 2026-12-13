@@ -1,4 +1,5 @@
 #include "include/memory.h"
+#include "include/logger.h"
 
 size_t ALLOCATOR_ITEMS_SIZE = 1024;
 
@@ -16,9 +17,9 @@ AllocatorPtr allocator_alloc(Allocator *allocator, size_t size) {
     AllocatorPtr result = {.ptr = NULL, .size = 0};
     if ((allocator->size + size) > allocator->capacity ||
         allocator->items_size == ALLOCATOR_ITEMS_SIZE) {
-        printf("Could not allocate memory:\nCapacity: %lu\nSize: %lu\nRequested: "
-               "%lu\n",
-               allocator->capacity, allocator->size, size);
+        logDebug("Could not allocate memory:\nCapacity: %lu\nSize: %lu\nRequested: "
+                 "%lu\n",
+                 allocator->capacity, allocator->size, size);
         return result;
     }
 

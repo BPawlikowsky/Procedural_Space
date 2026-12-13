@@ -1,4 +1,5 @@
 #include "include/render.h"
+#include "include/logger.h"
 
 SDL_Rect r;
 SDL_Color background = {0, 0, 0, 255};
@@ -9,14 +10,14 @@ SDL_Renderer *renderer = NULL;
 
 int init_video(char *title) {
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
-        printf("Error initializing SDL! %s\n", SDL_GetError());
+        logDebug("Error initializing SDL! %s\n", SDL_GetError());
         return 1;
     }
 
     window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, SCREEN_WIDTH,
                               SCREEN_HEIGHT, 0);
     if (!window) {
-        printf("Error creating window: %s\n", SDL_GetError());
+        logDebug("Error creating window: %s\n", SDL_GetError());
         SDL_Quit();
         return 1;
     }
@@ -24,7 +25,7 @@ int init_video(char *title) {
     Uint32 renderFlags = SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC;
     renderer = SDL_CreateRenderer(window, -1, renderFlags);
     if (!renderer) {
-        printf("Error creating renderer: %s\n", SDL_GetError());
+        logDebug("Error creating renderer: %s\n", SDL_GetError());
         SDL_Quit();
         return 1;
     }
@@ -43,12 +44,12 @@ RenderTile generateTexture(Allocator *allocator, int x, int y) {
     SDL_Texture *texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
                                              SDL_TEXTUREACCESS_STREAMING, TEX_SIZE, TEX_SIZE);
     if (texture == NULL) {
-        printf("[%d][%d] Failed to create texture: %s\n", x, y, SDL_GetError());
+        logDebug("[%d][%d] Failed to create texture: %s\n", x, y, SDL_GetError());
         RenderTile result = {.rect = NULL, .texture = NULL};
         return result;
     }
     if (SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND)) {
-        printf("[%d][%d] Failed to create texture: %s\n", x, y, SDL_GetError());
+        logDebug("[%d][%d] Failed to create texture: %s\n", x, y, SDL_GetError());
         RenderTile result = {.rect = NULL, .texture = NULL};
         return result;
     }
@@ -157,8 +158,8 @@ void renderTile(starSystem *sSystem, RenderTile *renderTile) {
             }
             SDL_UnlockTexture(renderTile->texture);
         } else
-            printf("[renderTile][%d][%d] Failed to lock texture: %s\n", sSystem->posOnMap.x,
-                   sSystem->posOnMap.y, SDL_GetError());
+            logDebug("[renderTile][%d][%d] Failed to lock texture: %s\n", sSystem->posOnMap.x,
+                     sSystem->posOnMap.y, SDL_GetError());
     }
 }
 
@@ -174,14 +175,14 @@ void clearTexture(SDL_Texture *tex, SDL_Color *color) {
         for (int i = 0; i < TEX_SIZE; i++) {
             Uint32 *dst = (Uint32 *)((Uint8 *)pixels + i * pitch);
             for (int j = 0; j < TEX_SIZE; j++) {
-                // printf("[%d][%d] %d\n", i, j, *dst);
+                // logDebug("[%d][%d] %d\n", i, j, *dst);
                 *dst++ = ((color->r << 16) | (color->g << 8) | (color->b)) << 8 | (color->a);
             }
         }
 
         SDL_UnlockTexture(tex);
     } else
-        printf("[Clear Texture] Failed to lock texture: %s\n", SDL_GetError());
+        logDebug("[Clear Texture] Failed to lock texture: %s\n", SDL_GetError());
 }
 
 void drawCircle(circle c, ivec3d color, void *pixels, int pitch) {
