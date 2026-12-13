@@ -1,4 +1,5 @@
 #include "include/ProcSpace.h"
+#include "SDL2/SDL_scancode.h"
 #include "include/logger.h"
 #include <stdio.h>
 
@@ -21,7 +22,7 @@ size_t TOTAL_MEM = 1024 * 1024 * 50;
 
 Camera camera = {.arrMax = STAR_MAP_SIZE, .zoom = 0.1f};
 ShipModel shipModel;
-Input input = {.down = false, .left = false, .right = false, .quit = false};
+Input input = {0};
 
 int main(void) {
     Allocator allocator = allocator_init(TOTAL_MEM);
@@ -90,7 +91,7 @@ int main(void) {
 
     printf("initialization finished.\n");
 
-    SDL_bool done = SDL_FALSE;
+    bool done = false;
     AllocatorPtr args_ptr = allocator_alloc(&allocator, sizeof(args));
     args *a = args_ptr.ptr;
     a->done = done;
@@ -116,26 +117,20 @@ void loop(args *a) {
 
     const Uint8 *state = SDL_GetKeyboardState(NULL);
 
-    if (state[SDL_SCANCODE_UP]) {
-        input.up = true;
-    } else if (state[SDL_SCANCODE_DOWN]) {
-        input.down = true;
-    } else if (state[SDL_SCANCODE_LEFT]) {
-        input.left = true;
-    } else if (state[SDL_SCANCODE_RIGHT]) {
-        input.right = true;
-    } else if (state[SDL_SCANCODE_ESCAPE]) {
-        input.quit = true;
-    }
-
-    if (input.quit) {
-        a->done = true;
-    }
-
     // Event polling
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_QUIT)
             a->done = true;
+    }
+
+    input.up = state[SDL_SCANCODE_UP];
+    input.down = state[SDL_SCANCODE_DOWN];
+    input.left = state[SDL_SCANCODE_LEFT];
+    input.right = state[SDL_SCANCODE_RIGHT];
+    input.quit = state[SDL_SCANCODE_ESCAPE];
+
+    if (input.quit) {
+        a->done = true;
     }
 
     updateControls(&player, &input, delta, TEX_SIZE);
