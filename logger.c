@@ -1,4 +1,5 @@
 #include "include/logger.h"
+#include <stdarg.h>
 #include <stdio.h>
 
 void printLog(const Camera *cam, const ship *ship, starSystem **system,
@@ -18,11 +19,13 @@ void printLog(const Camera *cam, const ship *ship, starSystem **system,
            allocator->items_size);
 }
 
-void logDebug(const char *str, ...) {
+__attribute__((format(printf, 1, 2))) void logDebug(const char *fmt, ...) {
     va_list args;
+    va_start(args, fmt);
 
-    va_start(args, str);
-    printf(str, args);
+    vprintf(fmt, args);
+
+    va_end(args);
 }
 
 void logSystemGrid(int arrMax, starSystem ***systems) {
@@ -32,5 +35,5 @@ void logSystemGrid(int arrMax, starSystem ***systems) {
         }
         printf("\n");
     }
-    puts("---------------------------------------------");
+    printf("---------------------------------------------");
 }

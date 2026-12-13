@@ -2,7 +2,7 @@
 CC      = gcc
 CFLAGS  = -Wall -Wextra -Wpointer-arith -Wstrict-prototypes \
           -Wtautological-unsigned-zero-compare \
-					-Wpedantic\
+					-Wpedantic -Wformat=2\
           -Wtautological-type-limit-compare -g
 LDLIBS  = -lSDL2 -lm
 TEST_FLAGS =  -fsanitize=address

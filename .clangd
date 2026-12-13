@@ -1,4 +1,4 @@
 CompileFlags:
-  Add: [-Wall, -Wextra, -Wpointer-arith, -Wstrict-prototypes, -Wtautological-unsigned-zero-compare, -Wpedantic, -Wtautological-type-limit-compare, -g]
+  Add: [-Wall, -Wextra, -Wpointer-arith, -Wstrict-prototypes, -Wtautological-unsigned-zero-compare, -Wpedantic, -Wtautological-type-limit-compare, -g, -Wformat=2]
   Remove: []
   Compiler: gcc
