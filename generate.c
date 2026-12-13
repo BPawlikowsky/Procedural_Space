@@ -37,7 +37,7 @@ starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int s
                           int planetCount, int planetSize) {
     int nSeed = pos.y << 16 | pos.x;
 
-    u_int32_t nState = nSeed;
+    uint32_t nState = nSeed;
 
     ivec3d color;
     switch (starType) {
@@ -109,7 +109,7 @@ starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int s
 void initCircle(circle *c, float mass, int orbit, circle sun) {
     int nSeed = (int)c->pos.y << 16 | (int)c->pos.x;
 
-    u_int32_t nState = nSeed;
+    uint32_t nState = nSeed;
 
     c->mass = mass;
     c->r = c->mass / 2;
