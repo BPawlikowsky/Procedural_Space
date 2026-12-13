@@ -8,7 +8,8 @@ void printLog(Camera *cam, ship *ship, starSystem **system) {
            "(%i, %i)\n",
            ship->acc.x, ship->acc.y, ship->dir, ship->vel.x, ship->vel.y, ship->pos.x, ship->pos.y,
            ship->sector.x, ship->sector.y);
-    printf("posOnMap[0][0]=(%i,%i) [4][4]=(%i,%i)\n", system[0][0].posOnMap.x,
-           system[0][0].posOnMap.y, system[STAR_MAP_SIZE - 1][STAR_MAP_SIZE - 1].posOnMap.x,
-           system[STAR_MAP_SIZE - 1][STAR_MAP_SIZE - 1].posOnMap.y);
+    int lastSector = STAR_MAP_SIZE - 1;
+    printf("posOnMap[0][0]=(%i,%i) [%i][%i]=(%i,%i)\n", system[0][0].posOnMap.x,
+           system[0][0].posOnMap.y, lastSector, lastSector,
+           system[lastSector][lastSector].posOnMap.x, system[lastSector][lastSector].posOnMap.y);
 }
