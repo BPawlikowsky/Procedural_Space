@@ -1,12 +1,12 @@
 #pragma once
+#include "config.h" // IWYU pragma: keep
 #include "datatypes.h"
-#include "config.h"
 
-//Utils
+// Utils
 int intRange(int oldMin, int oldMax, int newMin, int newMax, int value);
 float floatRange(float oldMin, float oldMax, float newMin, float newMax, float value);
 int generateRand(int nMin, int nMax, uint32_t nState);
 uint32_t Lehmer32(uint32_t state);
-void gravity(circle* c, circle sun);
+void gravity(circle *c, circle sun);
 float zoomCalc(ship *player);
-void showTileInfo(int arrMax, starSystem*** systems);
+void showTileInfo(int arrMax, starSystem ***systems);

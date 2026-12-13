@@ -1,4 +1,4 @@
 CompileFlags:                     # Tweak the parse settings
-  Add: [-lSDL2, -lm, -Wall]             # treat all files as C++, enable more warnings
+  Add: [-lSDL2, -lm, -Wall -Wextra -Wpointer-arith -Wstrict-prototypes -Wtautological-unsigned-zero-compare -Wpedantic -Wtautological-type-limit-compare -g]             # treat all files as C++, enable more warnings
   Remove: []                     # strip all other warning-related flags
-  Compiler: cc               # Change argv[0] of compile flags to `clang++`
+  Compiler: clang               # Change argv[0] of compile flags to `clang++`
