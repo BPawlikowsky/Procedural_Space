@@ -186,6 +186,8 @@ starSystem generateSystemTile(Allocator *allocator, ivec2d tilePos, int *map) {
 
     s.starSize = 0;
     s.starType = 'S';
+    s.posOnMap = tilePos;
+
     return s;
 }
 
