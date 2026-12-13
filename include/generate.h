@@ -1,11 +1,10 @@
 #pragma once
-#include "config.h"
+#include "config.h" // IWYU pragma: keep
 #include "datatypes.h"
-#include "render.h"
-#include "update.h"
-#include "utils.h"
+#include "memory.h"
+#include "update.h" // IWYU pragma: keep
+#include "utils.h"  // IWYU pragma: keep
 #include "vector.h"
-#include <SDL2/SDL.h>
 
 // Generate
 starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int starSize,

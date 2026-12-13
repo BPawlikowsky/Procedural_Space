@@ -1,12 +1,11 @@
 #include "include/generate.h"
-SDL_Rect rect = {.w = TEX_SIZE, .h = TEX_SIZE};
 
 void generateMap(int *map) {
     // Generate map
     for (int x = 0; x < SCREEN_WIDTH / 10; x++) {
         for (int y = 0; y < SCREEN_HEIGHT / 10; y++) {
 
-            SDL_bool bIsStar = SDL_FALSE;
+            bool bIsStar = false;
 
             int nSeed = y << 16 | x;
 
@@ -15,9 +14,9 @@ void generateMap(int *map) {
             bIsStar = Lehmer32(nState) % 256 < 40;
 
             if (bIsStar) {
-                SDL_bool bIsBlueGiant = Lehmer32(nState) % 256 < 1;
-                SDL_bool bIsGreenGiant = Lehmer32(nState) % 256 < 2;
-                SDL_bool bIsRedGiant = Lehmer32(nState) % 256 < 3;
+                bool bIsBlueGiant = Lehmer32(nState) % 256 < 1;
+                bool bIsGreenGiant = Lehmer32(nState) % 256 < 2;
+                bool bIsRedGiant = Lehmer32(nState) % 256 < 3;
                 if (bIsRedGiant) {
                     map[x + (y * SCREEN_HEIGHT)] = 'R';
                     if (bIsGreenGiant) {
@@ -38,7 +37,7 @@ starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int s
                           int planetCount, int planetSize) {
     int nSeed = pos.y << 16 | pos.x;
 
-    Uint32 nState = nSeed;
+    u_int32_t nState = nSeed;
 
     ivec3d color;
     switch (starType) {
@@ -110,7 +109,7 @@ starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int s
 void initCircle(circle *c, float mass, int orbit, circle sun) {
     int nSeed = (int)c->pos.y << 16 | (int)c->pos.x;
 
-    Uint32 nState = nSeed;
+    u_int32_t nState = nSeed;
 
     c->mass = mass;
     c->r = c->mass / 2;
