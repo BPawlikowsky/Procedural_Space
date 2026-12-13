@@ -6,26 +6,26 @@ CFLAGS  = -Wall -Wextra -Wpointer-arith -Wstrict-prototypes \
           -Wtautological-type-limit-compare -g
 LDLIBS  = -lSDL2 -lm
 TEST_FLAGS =  -fsanitize=address
-DEPS = vector.c \
-	utils.c \
-	render.c \
-	generate.c \
-	update.c \
-	memory.c \
-	logger.c \
-	gamelog.c
-TEST_FILES = tests/test_memory.c
+DEPS = src/vector.c \
+	src/utils.c \
+	src/render.c \
+	src/generate.c \
+	src/update.c \
+	src/memory.c \
+	src/logger.c \
+	src/gamelog.c
+TEST_FILES = src/tests/test_memory.c
 
-ProcSpace : vector.c utils.c generate.c update.c \
-            render.c ProcSpace.c memory.c logger.c gamelog.c
-	${CC} ProcSpace.c ${DEPS} ${LDLIBS} ${CFLAGS} -o ProcSpace 
+ProcSpace : src/vector.c src/utils.c src/generate.c src/update.c \
+            src/render.c src/ProcSpace.c src/memory.c src/logger.c src/gamelog.c
+	${CC} src/ProcSpace.c ${DEPS} ${LDLIBS} ${CFLAGS} -o ProcSpace 
 
 clean : 
 	rm -f ./ProcSpace ./test_runner \
 	&& rm -rf ./ProcSpace.dSYM ./test_runner.dSYM
 
-test_runner : tests/test_runner.c tests/test_memory.c
-	${CC} ${DEPS} ${TEST_FILES} tests/test_runner.c \
+test_runner : src/tests/test_runner.c src/tests/test_memory.c
+	${CC} ${DEPS} ${TEST_FILES} src/tests/test_runner.c \
 	${LDLIBS} ${CFLAGS} ${TEST_FLAGS} -o test_runner
 
 test : test_runner
