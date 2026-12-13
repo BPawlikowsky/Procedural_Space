@@ -1,5 +1,4 @@
 #include "include/ProcSpace.h"
-#include "SDL2/SDL_scancode.h"
 #include "include/logger.h"
 #include <stdio.h>
 
