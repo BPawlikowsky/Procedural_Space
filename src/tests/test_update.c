@@ -22,7 +22,7 @@ void test_update_controls(void) {
     updateControls(&testShip, &testInput, 1.0 / 60.0, 1024);
 
     // then
-    assert(testShip.pos.x < 1024.0f);
+    assert(testShip.pos.x == (1023.9f + (200.0f / 60.0f) - 1024.0f));
     testInput.right = false;
 
     // TEST 2 pos.y cross boundry
@@ -42,7 +42,7 @@ void test_update_controls(void) {
     updateControls(&testShip, &testInput, 1.0 / 60.0, 1024);
 
     // then
-    assert(testShip.pos.y < 1024.0f);
+    assert(testShip.pos.y == (1023.9f + (200.0f / 60.0f) - 1024.0f));
     testInput.down = false;
 
     // TEST 3 sector upper boundry X
