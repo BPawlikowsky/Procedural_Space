@@ -1,7 +1,17 @@
 #pragma once
+#include "memory.h"
 #include "vector.h"
 #include <stdbool.h>
 #include <stdint.h>
+
+typedef struct {
+    bool done;
+    uint64_t freq;
+    uint64_t prev;
+    double accumulator;
+    Allocator *allocator;
+    uint32_t updatesCounter;
+} args;
 
 typedef struct {
     fvec2d pos;
