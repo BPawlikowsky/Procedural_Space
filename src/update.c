@@ -40,8 +40,8 @@ void updateControls(ship *player, const Input *input, float delta, int tileSize)
     } else if (input->right && velMag < nTopSpeed) {
         player->acc.x += accel;
     } else if (player->vel.x != 0 || player->vel.y != 0) {
-        player->acc.x -= floorf(player->vel.x * 0.01);
-        player->acc.y -= floorf(player->vel.y * 0.01);
+        player->acc.x -= floorf(player->vel.x * delta);
+        player->acc.y -= floorf(player->vel.y * delta);
     }
 
     player->vel.x += player->acc.x;
@@ -57,14 +57,14 @@ void updateControls(ship *player, const Input *input, float delta, int tileSize)
     if (player->pos.x < 0.0f) {
         bool isSectorXZero = player->sector.x == 0;
         player->sector.x = isSectorXZero ? 0 : player->sector.x - 1;
-        player->pos.x = isSectorXZero ? 0 : tileSize - fabs(player->pos.x);
+        player->pos.x = isSectorXZero ? 0 : tileSize - fabsf(player->pos.x);
         if (isSectorXZero)
             player->vel.x = 0.0f;
     }
     if (player->pos.y < 0.0f) {
         bool isSectorYZero = player->sector.y == 0;
         player->sector.y = isSectorYZero ? 0 : player->sector.y - 1;
-        player->pos.y = isSectorYZero ? 0 : tileSize - fabs(player->pos.y);
+        player->pos.y = isSectorYZero ? 0 : tileSize - fabsf(player->pos.y);
         if (isSectorYZero)
             player->vel.y = 0.0f;
     }
