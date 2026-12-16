@@ -8,10 +8,10 @@ LDLIBS  = -lSDL2 -lm
 TEST_FLAGS =  -fsanitize=address
 DEPS = src/vector.c \
 	src/utils.c \
+	src/memory.c \
 	src/render.c \
 	src/generate.c \
 	src/update.c \
-	src/memory.c \
 	src/logger.c \
 	src/gamelog.c
 TEST_FILES = src/tests/test_memory.c

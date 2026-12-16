@@ -202,7 +202,10 @@ void drawCircle(circle c, ivec3d color, void *pixels, int pitch) {
             if (x < TEX_SIZE && x > 0 && y < TEX_SIZE && y > 0) {
                 Uint32 *dst = (Uint32 *)((Uint8 *)pixels + y * pitch);
                 dst += x;
-                *dst = ((color.x << 16) | (color.y << 8) | (color.z)) << 8 | (ALPHA);
+                *dst =
+                    ((((uint32_t)color.x) << 16) | (((uint32_t)color.y) << 8) | ((uint32_t)color.z))
+                        << 8 |
+                    (ALPHA);
             }
         }
 }
