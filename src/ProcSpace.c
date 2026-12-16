@@ -1,4 +1,5 @@
 #include "include/ProcSpace.h"
+#include "SDL2/SDL_timer.h"
 #include "include/gamelog.h"
 #include "include/logger.h"
 #include <stdio.h>
@@ -8,11 +9,14 @@ uint32_t lastTick, currentTick;
 ship player;
 int *map;
 starSystem **systems;
+int frameCounter = 0;
+int refreshRate = DEFAULT_REFRESH_RATE;
 
 typedef struct {
     bool done;
-    int frames;
-    double milis;
+    uint64_t freq;
+    uint64_t prev;
+    double accumulator;
     Allocator *allocator;
 } args;
 
@@ -24,8 +28,21 @@ size_t TOTAL_MEM = 1024 * 1024 * 42;
 Camera camera = {.arrMax = STAR_MAP_SIZE, .zoom = 0.1f};
 ShipModel shipModel;
 Input input = {0};
+SDL_DisplayMode displayMode = {0};
 
 int main(void) {
+    // Initialize Video
+    if (init_video(title)) {
+        logDebug("Could not initialize video!\n");
+        return 1;
+    }
+
+    SDL_GetCurrentDisplayMode(0, &displayMode);
+    if (displayMode.refresh_rate > 0) {
+        refreshRate = displayMode.refresh_rate;
+    }
+
+    // Allocate main game structures
     Allocator allocator = allocator_init(TOTAL_MEM);
     AllocatorPtr systems_ptr = allocator_alloc(&allocator, sizeof(starSystem *) * STAR_MAP_SIZE);
     if (systems_ptr.size == 0) {
@@ -54,17 +71,12 @@ int main(void) {
         camera.renderTiles[i] = tile_ptr.ptr;
     }
 
-    // Init Video
-    if (init_video(title)) {
-        logDebug("Could not initialize video!\n");
-        return 1;
-    }
-
-    logDebug("%i\n", *map);
-
     // Generate "galaxy" map from nState seed
     generateMap(map);
 
+    logDebug("%i\n", *map);
+
+    // Save map to file
     char *path = "map.txt";
     FILE *fp = fopen(path, "w");
 
@@ -79,12 +91,8 @@ int main(void) {
 
     fclose(fp);
 
+    // Initialize systems
     generateSystems(&allocator, systems, map);
-
-    // Time tracking
-    currentTick = lastTick = SDL_GetTicks();
-    int frames = 0;
-    double milis = 0.0f;
 
     initRenderTiles(&allocator, camera.renderTiles);
     initPlayer(&player);
@@ -92,13 +100,15 @@ int main(void) {
 
     logDebug("initialization finished.\n");
 
+    // Game loop args
     bool done = false;
     AllocatorPtr args_ptr = allocator_alloc(&allocator, sizeof(args));
     args *a = args_ptr.ptr;
-    a->done = done;
-    a->frames = frames;
-    a->milis = milis;
     a->allocator = &allocator;
+    a->done = done;
+    // Time tracking
+    a->freq = SDL_GetPerformanceFrequency();
+    a->prev = SDL_GetPerformanceCounter();
 
     while (a->done == SDL_FALSE) {
         loop(a);
@@ -110,21 +120,34 @@ int main(void) {
 }
 
 void loop(args *a) {
+    int refreshRate = displayMode.refresh_rate;
+    double DT = 1.0 / (double)(refreshRate);
     SDL_Event event;
 
-    double delta;
-    delta = (double)((currentTick - lastTick) * 0.00001f);
+    // Time tracking
+    uint64_t now = SDL_GetPerformanceCounter();
 
-    lastTick = currentTick;
+    double frameTime = (double)(now - a->prev) / (double)a->freq;
 
-    const Uint8 *state = SDL_GetKeyboardState(NULL);
+    if (frameTime > 0.25)
+        frameTime = 0.25;
+
+    logDebug("prev: %f, now: %f, frameTime: %f, acc: %f, refresh rate: %i\n",
+             (double)a->prev / (double)a->freq, (double)now / (double)a->freq, frameTime,
+             a->accumulator, refreshRate);
+
+    a->prev = now;
+    (a->accumulator) += frameTime;
 
     // Event polling
+    const uint8_t *state = SDL_GetKeyboardState(NULL);
+
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_QUIT)
             a->done = true;
     }
 
+    // Keyboard scanning
     input.up = state[SDL_SCANCODE_UP];
     input.down = state[SDL_SCANCODE_DOWN];
     input.left = state[SDL_SCANCODE_LEFT];
@@ -135,21 +158,22 @@ void loop(args *a) {
         a->done = true;
     }
 
-    updateControls(&player, &input, delta, TEX_SIZE);
-    update(delta, systems, &player);
-    if (a->frames % 2 == 0) {
-        render(systems, &camera, &player, &shipModel);
+    while (a->accumulator >= DT) {
+        double delta = DT * 0.01;
+        // Update
+        updateControls(&player, &input, delta, TEX_SIZE);
+        update(delta, systems, &player);
+        (a->accumulator) -= DT;
     }
 
-    // Time tracking
-    currentTick = SDL_GetTicks();
-    (a->milis) += delta * 100;
-    (a->frames)++;
-    if (a->milis >= 1.0f) {
-        logDebug("done: %d, frames: %d, milis: %f\n", a->done, a->frames, a->milis);
+    // Render
+    render(systems, &camera, &player, &shipModel);
+
+    // Logging
+    frameCounter++;
+    if (frameCounter == refreshRate) {
         printLog(&camera, &player, systems, a->allocator);
-        a->milis = 0.0f;
-        a->frames = 0;
+        frameCounter = 0;
     }
 }
 

@@ -30,6 +30,11 @@ int init_video(char *title) {
         return 1;
     }
 
+    if (SDL_RenderSetVSync(renderer, 1)) {
+        logDebug("Error creating renderer:: Could not set vsync");
+        return 1;
+    }
+
     return 0;
 }
 
