@@ -10,7 +10,7 @@ ship player;
 int *map;
 starSystem **systems;
 int frameCounter = 0;
-int refreshRate = DEFAULT_REFRESH_RATE;
+const static double DT = 1.0 / (double)(FIXED_REFRESH_RATE);
 
 typedef struct {
     bool done;
@@ -38,9 +38,6 @@ int main(void) {
     }
 
     SDL_GetCurrentDisplayMode(0, &displayMode);
-    if (displayMode.refresh_rate > 0) {
-        refreshRate = displayMode.refresh_rate;
-    }
 
     // Allocate main game structures
     Allocator allocator = allocator_init(TOTAL_MEM);
@@ -105,6 +102,7 @@ int main(void) {
     AllocatorPtr args_ptr = allocator_alloc(&allocator, sizeof(args));
     args *a = args_ptr.ptr;
     a->allocator = &allocator;
+    a->accumulator = 0.0;
     a->done = done;
     // Time tracking
     a->freq = SDL_GetPerformanceFrequency();
@@ -120,8 +118,6 @@ int main(void) {
 }
 
 void loop(args *a) {
-    int refreshRate = displayMode.refresh_rate;
-    double DT = 1.0 / (double)(refreshRate);
     SDL_Event event;
 
     // Time tracking
@@ -134,7 +130,7 @@ void loop(args *a) {
 
     logDebug("prev: %f, now: %f, frameTime: %f, acc: %f, refresh rate: %i\n",
              (double)a->prev / (double)a->freq, (double)now / (double)a->freq, frameTime,
-             a->accumulator, refreshRate);
+             a->accumulator, displayMode.refresh_rate);
 
     a->prev = now;
     (a->accumulator) += frameTime;
@@ -171,7 +167,7 @@ void loop(args *a) {
 
     // Logging
     frameCounter++;
-    if (frameCounter == refreshRate) {
+    if (frameCounter == displayMode.refresh_rate) {
         printLog(&camera, &player, systems, a->allocator);
         frameCounter = 0;
     }

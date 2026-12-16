@@ -8,4 +8,4 @@
 #define nTopSpeed 100000
 #define nMaxZoom 0.40f
 #define nMinZoom 0.40f
-#define DEFAULT_REFRESH_RATE 60
+#define FIXED_REFRESH_RATE 60
