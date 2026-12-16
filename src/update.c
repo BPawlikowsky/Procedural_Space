@@ -50,26 +50,37 @@ void updateControls(ship *player, const Input *input, float delta, int tileSize)
     player->pos.x += player->vel.x * delta;
     player->pos.y += player->vel.y * delta;
 
+    int lastSectorXIndex = WORLD_W - 1;
+    int lastSectorYIndex = WORLD_H - 1;
+
     // Edge check
     if (player->pos.x < 0.0f) {
         bool isSectorXZero = player->sector.x == 0;
         player->sector.x = isSectorXZero ? 0 : player->sector.x - 1;
-        player->pos.x = isSectorXZero ? 0 : tileSize;
+        player->pos.x = isSectorXZero ? 0 : tileSize - player->pos.x;
+        if (isSectorXZero)
+            player->vel.x = 0.0f;
     }
     if (player->pos.y < 0.0f) {
         bool isSectorYZero = player->sector.y == 0;
         player->sector.y = isSectorYZero ? 0 : player->sector.y - 1;
-        player->pos.y = isSectorYZero ? 0 : tileSize;
+        player->pos.y = isSectorYZero ? 0 : tileSize - player->pos.y;
+        if (isSectorYZero)
+            player->vel.y = 0.0f;
     }
     if (player->pos.x > tileSize) {
-        bool isSectorOutOfBounds = player->sector.x == STAR_MAP_SIZE - 1;
-        player->sector.x = isSectorOutOfBounds ? STAR_MAP_SIZE : player->sector.x + 1;
-        player->pos.x = isSectorOutOfBounds ? STAR_MAP_SIZE : 0;
+        bool isSectorOutOfBounds = player->sector.x == lastSectorXIndex;
+        player->sector.x = isSectorOutOfBounds ? lastSectorXIndex : player->sector.x + 1;
+        player->pos.x = isSectorOutOfBounds ? tileSize : player->pos.x - tileSize;
+        if (isSectorOutOfBounds)
+            player->vel.x = 0.0f;
     }
     if (player->pos.y > tileSize) {
-        bool isSectorOutOfBounds = player->sector.y == STAR_MAP_SIZE - 1;
-        player->sector.y = isSectorOutOfBounds ? STAR_MAP_SIZE : player->sector.y + 1;
-        player->pos.y = isSectorOutOfBounds ? STAR_MAP_SIZE : 0;
+        bool isSectorOutOfBounds = player->sector.y == lastSectorYIndex;
+        player->sector.y = isSectorOutOfBounds ? lastSectorYIndex : player->sector.y + 1;
+        player->pos.y = isSectorOutOfBounds ? tileSize : player->pos.y - tileSize;
+        if (isSectorOutOfBounds)
+            player->vel.y = 0.0f;
     }
 
     player->acc.x = 0;
