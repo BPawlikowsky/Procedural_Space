@@ -9,16 +9,8 @@ uint32_t lastTick, currentTick;
 ship player;
 int *map;
 starSystem **systems;
-int frameCounter = 0;
-const static double DT = 1.0 / (double)(FIXED_REFRESH_RATE);
-
-typedef struct {
-    bool done;
-    uint64_t freq;
-    uint64_t prev;
-    double accumulator;
-    Allocator *allocator;
-} args;
+static const double DT = 1.0 / (double)(PHYSICS_TICK_RATE);
+double elapsedTime = 0.0;
 
 void loop(args *a);
 void initPlayer(ship *player);
@@ -103,6 +95,7 @@ int main(void) {
     args *a = args_ptr.ptr;
     a->allocator = &allocator;
     a->accumulator = 0.0;
+    a->updatesCounter = 0;
     a->done = done;
     // Time tracking
     a->freq = SDL_GetPerformanceFrequency();
@@ -128,12 +121,9 @@ void loop(args *a) {
     if (frameTime > 0.25)
         frameTime = 0.25;
 
-    logDebug("prev: %f, now: %f, frameTime: %f, acc: %f, refresh rate: %i\n",
-             (double)a->prev / (double)a->freq, (double)now / (double)a->freq, frameTime,
-             a->accumulator, displayMode.refresh_rate);
-
     a->prev = now;
     (a->accumulator) += frameTime;
+    elapsedTime += frameTime;
 
     // Event polling
     const uint8_t *state = SDL_GetKeyboardState(NULL);
@@ -160,16 +150,17 @@ void loop(args *a) {
         updateControls(&player, &input, delta, TEX_SIZE);
         update(delta, systems, &player);
         (a->accumulator) -= DT;
+        (a->updatesCounter)++;
     }
 
     // Render
     render(systems, &camera, &player, &shipModel);
 
     // Logging
-    frameCounter++;
-    if (frameCounter == displayMode.refresh_rate) {
-        printLog(&camera, &player, systems, a->allocator);
-        frameCounter = 0;
+    if (elapsedTime >= 1.0) {
+        printLog(&camera, &player, systems, a);
+        a->updatesCounter = 0;
+        elapsedTime = 0.0;
     }
 }
 

@@ -8,6 +8,5 @@
 #include "config.h"
 #include "datatypes.h"
 #include "generate.h"
-#include "memory.h"
 #include "render.h"
 #include "update.h"

@@ -8,4 +8,4 @@
 #define nTopSpeed 100000
 #define nMaxZoom 0.40f
 #define nMinZoom 0.40f
-#define FIXED_REFRESH_RATE 60
+#define PHYSICS_TICK_RATE 60
