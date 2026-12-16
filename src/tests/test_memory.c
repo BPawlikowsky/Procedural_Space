@@ -40,7 +40,7 @@ void test_allocator_free(void) {
 
     size_t size = allocator.size;
 
-    // When
+    // when
     allocator_free(&allocator);
 
     assert(allocator.items_size == 2);
@@ -55,6 +55,7 @@ void test_allocator_free(void) {
 
     d.items = d_ptr.ptr;
 
+    // then
     assert(allocator.items_size == 3);
     assert(size + d_ptr.size == allocator.size);
     assert(c_ptr.ptr == d_ptr.ptr);
