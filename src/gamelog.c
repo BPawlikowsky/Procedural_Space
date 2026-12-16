@@ -14,9 +14,9 @@ void printLog(const Camera *cam, const ship *ship, starSystem **system, const ar
     logDebug("posOnMap[0][0]=(%i,%i) [%i][%i]=(%i,%i)\n", system[0][0].posOnMap.x,
              system[0][0].posOnMap.y, lastSector, lastSector,
              system[lastSector][lastSector].posOnMap.x, system[lastSector][lastSector].posOnMap.y);
-    logDebug("allocator capacity: %lu, size: %lu, items: %lu\n", a->allocator->capacity,
+    logDebug("allocator capacity: %zu, size: %zu, items: %zu\n", a->allocator->capacity,
              a->allocator->size, a->allocator->items_size);
-    logDebug("Updates per second: %i\n, ", a->updatesCounter);
+    logDebug("Updates per second: %u\n", a->updatesCounter);
 }
 
 void logSystemGrid(int arrMax, starSystem ***systems) {
