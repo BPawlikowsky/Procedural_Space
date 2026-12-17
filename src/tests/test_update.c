@@ -1,5 +1,5 @@
 #include "include/test_update.h"
-#include "expect.c"
+#include "include/expect.h"
 #include <stdio.h>
 
 static const float fixedStepSize = (1.0 / 60.0);

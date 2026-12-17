@@ -14,7 +14,7 @@ DEPS = src/vector.c \
 	src/update.c \
 	src/logger.c \
 	src/gamelog.c
-TEST_FILES = src/tests/test_memory.c src/tests/test_update.c
+TEST_FILES = src/tests/test_memory.c src/tests/test_update.c src/tests/expect.c
 
 ProcSpace : src/vector.c src/utils.c src/generate.c src/update.c \
             src/render.c src/ProcSpace.c src/memory.c src/logger.c src/gamelog.c
