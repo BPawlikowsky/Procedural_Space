@@ -145,10 +145,9 @@ void loop(args *a) {
     }
 
     while (a->accumulator >= DT) {
-        double delta = DT * 0.01;
         // Update
-        updateControls(&player, &input, delta, TEX_SIZE);
-        update(delta, systems, &player);
+        updateControls(&player, &input, DT, TEX_SIZE);
+        update(DT, systems, &player);
         (a->accumulator) -= DT;
         (a->updatesCounter)++;
     }
