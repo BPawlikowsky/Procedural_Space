@@ -14,12 +14,12 @@ typedef struct {
 } args;
 
 typedef struct {
-    fvec2d pos;
+    vec2d pos;
     int r;
-    float mass;
-    int orbit;
-    fvec2d acc;
-    fvec2d vel;
+    double mass;
+    double orbit;
+    vec2d acc;
+    vec2d vel;
     ivec3d color;
 } circle;
 
@@ -27,8 +27,8 @@ typedef struct {
     float dir;
     ivec2d sector;
     fvec2d pos;
-    fvec2d acc;
-    fvec2d vel;
+    vec2d acc;
+    vec2d vel;
     int shipSize;
 } ship;
 
