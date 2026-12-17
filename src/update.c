@@ -1,4 +1,5 @@
 #include "include/update.h"
+#include "include/utils.h"
 
 void updateTileCirclesPos(starSystem **systems, double delta) {
     for (int x = 0; x < STAR_MAP_SIZE; x++) {
@@ -19,17 +20,19 @@ void updateCircle(circle *c, double delta, circle sun) {
 }
 
 void updateVelocity(circle *c, double delta) {
-    c->vel.x += c->acc.x;
-    c->vel.y += c->acc.y;
+    c->vel.x += c->acc.x * delta;
+    c->vel.y += c->acc.y * delta;
     c->pos.x += c->vel.x * delta;
     c->pos.y += c->vel.y * delta;
-    c->acc.x = 0.0f;
-    c->acc.y = 0.0f;
+
+    c->acc.x = 0.0;
+    c->acc.y = 0.0;
 }
 
 void updateControls(ship *player, const Input *input, float delta, int tileSize) {
-    int accel = 200;
-    float velMag = fvecMagnatudeGet(player->vel);
+    int accel = 120;
+    float k = 0.6f;
+    double velMag = vecMagnatudeGet(player->vel);
 
     if (input->up && velMag < nTopSpeed) {
         player->acc.y -= accel;
@@ -39,16 +42,18 @@ void updateControls(ship *player, const Input *input, float delta, int tileSize)
         player->acc.x -= accel;
     } else if (input->right && velMag < nTopSpeed) {
         player->acc.x += accel;
-    } else if (player->vel.x != 0 || player->vel.y != 0) {
-        player->acc.x -= floorf(player->vel.x * delta);
-        player->acc.y -= floorf(player->vel.y * delta);
     }
-
-    player->vel.x += player->acc.x;
-    player->vel.y += player->acc.y;
+    player->vel.x += player->acc.x * delta;
+    player->vel.y += player->acc.y * delta;
 
     player->pos.x += player->vel.x * delta;
     player->pos.y += player->vel.y * delta;
+
+    if (player->vel.x != 0 || player->vel.y != 0) {
+        float dump = expf(-k * delta);
+        player->vel.x *= dump;
+        player->vel.y *= dump;
+    }
 
     int lastSectorXIndex = WORLD_W - 1;
     int lastSectorYIndex = WORLD_H - 1;
