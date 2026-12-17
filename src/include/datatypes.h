@@ -17,7 +17,6 @@ typedef struct {
     vec2d pos;
     int r;
     double mass;
-    double orbit;
     vec2d acc;
     vec2d vel;
     ivec3d color;

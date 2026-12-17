@@ -32,7 +32,6 @@ void gravity(circle *c, circle sun) {
     vec2d vel = vecMagnatudeSet(unitDir, fromAU(strength));
     c->acc.x += vel.x;
     c->acc.y += vel.y;
-    c->orbit = dist;
 }
 
 float zoomCalc(ship *player) {
@@ -56,21 +55,6 @@ double doubleRange(double oldMin, double oldMax, double newMin, double newMax, d
     double oldRange = oldMax - oldMin;
     double newRange = newMax - newMin;
     return (((value - oldMin) * newRange) / oldRange) + newMin;
-}
-
-double posFromAU(double val) {
-    return doubleRange(0, MAX_AU, -TEX_SIZE / 2.0, TEX_SIZE / 2.0, val);
-}
-double posToAU(double val) { return doubleRange(-TEX_SIZE / 2.0, TEX_SIZE / 2.0, 0, MAX_AU, val); }
-
-void convertPosToAU(vec2d *pos) {
-    pos->x = toAU(pos->x);
-    pos->y = toAU(pos->y);
-}
-
-void convertPosFromAU(vec2d *pos) {
-    pos->x = fromAU(pos->x);
-    pos->y = fromAU(pos->y);
 }
 
 double fromAU(double val) { return doubleRange(0, MAX_AU, 0, TEX_SIZE / 2.0, val); }
