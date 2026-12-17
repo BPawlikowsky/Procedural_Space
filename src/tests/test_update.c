@@ -1,8 +1,8 @@
 #include "include/test_update.h"
-#include <assert.h>
+#include "expect.c"
 #include <stdio.h>
 
-static const float fixedStepSize = (1.0 / 60.0) * 0.01;
+static const float fixedStepSize = (1.0 / 60.0);
 
 void test_update_controls(void) {
     // TEST 1 pos.x cross boundry
@@ -24,8 +24,8 @@ void test_update_controls(void) {
     updateControls(&testShip, &testInput, fixedStepSize, 1024);
 
     // then
-    float expected = 1023.99f + (200.0f * fixedStepSize) - 1024.0f;
-    assert(testShip.pos.x == expected);
+    float expected = 1023.99f + (120.0f * fixedStepSize * fixedStepSize) - 1024.0f;
+    expectFloat(testShip.pos.x, expected);
     testInput.right = false;
 
     // TEST 2 pos.y cross boundry
@@ -45,7 +45,7 @@ void test_update_controls(void) {
     updateControls(&testShip, &testInput, fixedStepSize, 1024);
 
     // then
-    assert(testShip.pos.y == expected);
+    expectFloat(testShip.pos.y, expected);
     testInput.down = false;
 
     // TEST 3 sector upper boundry X
@@ -65,8 +65,8 @@ void test_update_controls(void) {
     updateControls(&testShip, &testInput, fixedStepSize, 1024);
 
     // then
-    assert(testShip.pos.x == 1024.0f);
-    assert(testShip.vel.x == 0.0f);
+    expectFloat(testShip.pos.x, 1024.0f);
+    expectFloat(testShip.vel.x, 0.0f);
     testInput.right = false;
 
     // TEST 4 sector upper boundry Y
@@ -86,8 +86,8 @@ void test_update_controls(void) {
     updateControls(&testShip, &testInput, fixedStepSize, 1024);
 
     // then
-    assert(testShip.pos.y == 1024.0f);
-    assert(testShip.vel.y == 0.0f);
+    expectFloat(testShip.pos.y, 1024.0f);
+    expectFloat(testShip.vel.y, 0.0f);
 
     printf("test_update_controls: PASSED\n");
 }
