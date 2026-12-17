@@ -11,8 +11,10 @@
 #define nMinZoom 0.40f
 #define G 39.478
 #define PHYSICS_TICK_RATE 60
-#define PLAYER_MASS 10
+#define PLAYER_MASS 10.0
 #define TIME_SCALE 0.1
+#define SUN_MASS 332900.0
+#define VISUAL_PLANET_SCALING 10
 
 static const double GRAVITATIONAL_CONSTANT = G * TIME_SCALE;
 static const double MAX_AU = 30.0;

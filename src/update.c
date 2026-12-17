@@ -6,8 +6,8 @@ void updateTileCirclesPos(starSystem **systems, double delta) {
         for (int y = 0; y < STAR_MAP_SIZE; y++) {
             if (systems[x][y].starSize != 0) {
                 for (int p = 0; p < systems[x][y].planetCount; p++) {
-                    circle *c = &(systems[x][y].planets[p]->c);
-                    updateCircle(c, delta, systems[x][y].sun);
+                    planet *planet = systems[x][y].planets[p];
+                    updateCircle(&(planet->c), delta, systems[x][y].sun);
                 }
             }
         }
@@ -100,30 +100,20 @@ void updatePlayerGrav(ship *player, starSystem **systems, double delta) {
                 c.pos.x = player->pos.x - (system->posOnMap.x * TEX_SIZE);
                 c.pos.y = player->pos.y - (system->posOnMap.y * TEX_SIZE);
                 c.acc.x = c.acc.y = c.vel.x = c.vel.y = 0;
-                c.mass = 10;
+                c.mass = PLAYER_MASS;
                 circle *cp = &c;
-                gravity(cp, system->sun);
-                player->acc.x += c.acc.x * 0.1;
-                player->acc.y += c.acc.y * 0.1;
-                player->vel.x += player->acc.x;
-                player->vel.y += player->acc.y;
+                updateCircle(cp, delta, system->sun);
                 for (int p = 0; p < system->planetCount; p++) {
                     c.pos.x = player->pos.x - (system->posOnMap.x * TEX_SIZE);
                     c.pos.y = player->pos.y - (system->posOnMap.y * TEX_SIZE);
                     c.acc.x = c.acc.y = c.vel.x = c.vel.y = 0;
-                    c.mass = 10;
+                    c.mass = PLAYER_MASS;
                     cp = &c;
-                    gravity(cp, system->planets[p]->c);
-                    player->acc.x += c.acc.x;
-                    player->acc.y += c.acc.y;
-                    player->vel.x += player->acc.x;
-                    player->vel.y += player->acc.y;
+                    updateCircle(cp, delta, system->planets[p]->c);
                 }
             }
         }
     }
-    player->pos.x += player->vel.x * delta;
-    player->pos.y += player->vel.y * delta;
 }
 
 void update(double delta, starSystem **systems, ship *player) {
