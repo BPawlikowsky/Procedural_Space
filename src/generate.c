@@ -78,7 +78,7 @@ starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int s
     tileSys.sun.pos.x = (int)(TEX_SIZE / 2.0f);
     tileSys.sun.pos.y = (int)(TEX_SIZE / 2.0f);
     tileSys.sun.r = tileSys.starSize * 10;
-    tileSys.sun.mass = 100000 - (10000 * tileSys.starSize);
+    tileSys.sun.mass = (double)tileSys.starSize;
     tileSys.sun.acc.x = tileSys.sun.acc.y = 0.0f;
     tileSys.sun.vel.x = tileSys.sun.vel.y = 0.0f;
     tileSys.sun.orbit = 0;
@@ -92,16 +92,17 @@ starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int s
         AllocatorPtr planet_ptr = allocator_alloc(allocator, sizeof(planet));
         planet *tempPlanet = planet_ptr.ptr;
         tempPlanet->size = generateRand(1, planetSize, nState + i);
-        int l = (generateRand(75, (int)(TEX_SIZE / 2) - planetSize * 10, nState + i));
-        l += i * 10;
-        int x = l * (cos(l)) + TEX_SIZE / 2.0f;
-        int y = l * (sin(l)) + (int)(SCREEN_HEIGHT / 2) - (planetSize * 10);
+        int planetOrbit = (generateRand(tileSys.sun.r * 1.5,
+                                        (int)(TEX_SIZE / 2) - (tempPlanet->c.r * 3), nState + i));
+        int x = planetOrbit * (cos(planetOrbit)) + ((double)TEX_SIZE / 2.0);
+        int y = planetOrbit * (sin(planetOrbit)) + ((double)TEX_SIZE / 2.0);
         tempPlanet->pos.x = x;
         tempPlanet->pos.y = y;
+
+        initCircle(&tempPlanet->c, tempPlanet->size, planetOrbit, tileSys.sun);
+
         tempPlanet->type = generateRand(1, 3, nState) + 'A';
 
-        initCircle(&tempPlanet->c, tempPlanet->size * 10, l, tileSys.sun);
-        tempPlanet->c.mass = tempPlanet->size * 100;
         tempPlanet->c.color.x = generateRand(50, 255, nState + i * 2);
         tempPlanet->c.color.y = generateRand(50, 255, nState + i * 3);
         tempPlanet->c.color.z = generateRand(50, 255, nState + i);
@@ -112,29 +113,27 @@ starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int s
     return tileSys;
 }
 
-void initCircle(circle *c, float mass, int orbit, circle sun) {
+void initCircle(circle *c, int size, int orbit, circle sun) {
     int nSeed = (int)c->pos.y << 16 | (int)c->pos.x;
 
     uint32_t nState = nSeed;
 
-    c->mass = mass;
-    c->r = c->mass / 2;
+    c->mass = (double)size / 332900;
+    c->r = (c->mass * 3329000) / 2;
     c->orbit = orbit;
-    c->pos.x = TEX_SIZE / 2.0f;
-    c->pos.y = (TEX_SIZE / 2.0f) - c->orbit;
+    int x = orbit * (cos(orbit)) + ((double)TEX_SIZE / 2.0);
+    int y = orbit * (sin(orbit)) + ((double)TEX_SIZE / 2.0);
+    c->pos.x = x;
+    c->pos.y = y;
     ivec3d planetColor = {.x = generateRand(20, 255, nState),
                           .y = generateRand(20, 255, nState),
                           .z = generateRand(20, 255, nState)};
     c->color = planetColor;
     c->vel.x = c->vel.y = c->acc.x = c->acc.y = 0;
 
-    float constval = testOrbit(*c, sun, 0.000528);
-    float escVel = c->orbit + (c->orbit * constval);
-    fvec2d v = {1, 0};
-    v.x = 1;
-    v.y = 0;
-    v = fvecMagnatudeSet(v, escVel);
-    c->vel.x = v.x;
+    vec2d orbitalDir = getOrbitalVelocity(c, &sun);
+    c->vel.x = orbitalDir.x;
+    c->vel.y = orbitalDir.y;
 }
 
 vec2d getOrbitalVelocity(circle *body, circle *attractor) {
