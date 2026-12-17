@@ -1,4 +1,5 @@
 #include "include/utils.h"
+#include "include/vector.h"
 
 int generateRand(int nMin, int nMax, uint32_t nState) {
     return (int)(Lehmer32(nState) % (nMax - nMin)) + nMin;
@@ -45,3 +46,28 @@ float floatRange(float oldMin, float oldMax, float newMin, float newMax, float v
     float newRange = newMax - newMin;
     return (((value - oldMin) * newRange) / oldRange) + newMin;
 }
+
+double doubleRange(double oldMin, double oldMax, double newMin, double newMax, double value) {
+    double oldRange = oldMax - oldMin;
+    double newRange = newMax - newMin;
+    return (((value - oldMin) * newRange) / oldRange) + newMin;
+}
+
+double posFromAU(double val) {
+    return doubleRange(0, MAX_AU, -TEX_SIZE / 2.0, TEX_SIZE / 2.0, val);
+}
+double posToAU(double val) { return doubleRange(-TEX_SIZE / 2.0, TEX_SIZE / 2.0, 0, MAX_AU, val); }
+
+void convertPosToAU(vec2d *pos) {
+    pos->x = toAU(pos->x);
+    pos->y = toAU(pos->y);
+}
+
+void convertPosFromAU(vec2d *pos) {
+    pos->x = fromAU(pos->x);
+    pos->y = fromAU(pos->y);
+}
+
+double fromAU(double val) { return doubleRange(0, MAX_AU, 0, TEX_SIZE / 2.0, val); }
+
+double toAU(double val) { return doubleRange(0, TEX_SIZE / 2.0, 0, MAX_AU, val); }
