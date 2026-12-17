@@ -18,16 +18,21 @@ uint32_t Lehmer32(uint32_t state) {
 }
 
 void gravity(circle *c, circle sun) {
-    fvec2d force = fvecSubstract(sun.pos, c->pos);
-    double mag = fvecMagnatudeGet(force);
-    float distance = constrainf(mag * mag, 25.0, 10000.0);
-    double strength = G * (sun.mass * c->mass) / distance;
-    force = fvecMagnatudeSet(fvecNormalize(force), strength);
+    vec2d diff = vecSubstract(sun.pos, c->pos);
+    double dist = vecMagnatudeGet(diff);
 
-    force.x /= c->mass;
-    force.y /= c->mass;
-    c->acc.x += force.x;
-    c->acc.y += force.y;
+    if (dist <= sun.r)
+        dist = sun.r;
+
+    double r = toAU(dist);
+
+    double distSq = (r * r);
+    double strength = (GRAVITATIONAL_CONSTANT * sun.mass) / distSq;
+    vec2d unitDir = vecNormalize(diff);
+    vec2d vel = vecMagnatudeSet(unitDir, fromAU(strength));
+    c->acc.x += vel.x;
+    c->acc.y += vel.y;
+    c->orbit = dist;
 }
 
 float zoomCalc(ship *player) {

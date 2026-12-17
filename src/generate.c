@@ -1,4 +1,10 @@
 #include "include/generate.h"
+#include "include/logger.h"
+#include "include/utils.h"
+#include "include/vector.h"
+#include <assert.h>
+#include <math.h>
+#include <stdio.h>
 
 void generateMap(int *map) {
     // Generate map
@@ -131,37 +137,26 @@ void initCircle(circle *c, float mass, int orbit, circle sun) {
     c->vel.x = v.x;
 }
 
-float testOrbit(circle c, circle sun, double delta) {
-    bool done = false;
-    float val = 0.0;
-    while (!done) {
-        circle test = c;
+vec2d getOrbitalVelocity(circle *body, circle *attractor) {
 
-        if (val > 30.0 * G)
-            done = true;
+    vec2d diff = vecSubstract(body->pos, attractor->pos);
+    double dist = vecMagnatudeGet(diff);
+    double r = toAU(dist);
+    double speed = sqrt(GRAVITATIONAL_CONSTANT * (attractor->mass + body->mass) / r);
+    assert(speed != 0.0 && speed != INFINITY && speed != NAN);
 
-        float escVel = test.orbit + (test.orbit * val);
-        fvec2d v = {1, 0};
-        v.x = 1;
-        v.y = 0;
-        v = fvecMagnatudeSet(v, escVel);
-        test.vel.x = v.x;
+    bool clockwise = (bool)generateRand(0, 2, attractor->r);
+    vec2d unitDir = vecNormalize(clockwise ? (vec2d){-diff.y, diff.x} : (vec2d){diff.y, -diff.x});
+    vec2d orbitalDir = vecMagnatudeSet(unitDir, fromAU(speed));
 
-        long int time = 1000 * test.orbit;
-        for (long int t = 0; t < time; t++) {
-            updateCircle(&test, delta, sun);
+    body->orbit = dist;
 
-            float dist = (fvecMagnatudeGet(fvecSubstract(sun.pos, test.pos)));
-            float th = 10;
-            if (dist > (TEX_SIZE / 2.0f) || dist > (test.orbit + th) || dist < (test.orbit - th)) {
-                val += 0.01;
-                break;
-            } else if (t > (time - 10)) {
-                return val;
-            }
-        }
-    }
-    return -1;
+    logDebug("orbit: %f\n", body->orbit);
+    logDebug("v.x: %f, v.y: %f\n", unitDir.x, unitDir.y);
+    logDebug("sun.mass: %f,c.mass: %f, distance: %f, escVel: %f\n", attractor->mass, body->mass, r,
+             speed);
+
+    return orbitalDir;
 }
 
 starSystem generateSystemTile(Allocator *allocator, ivec2d tilePos, int *map) {
