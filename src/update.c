@@ -59,6 +59,9 @@ void updateControls(Ship *player, const Input *input, float delta, int tileSize)
     int lastSectorXIndex = WORLD_W - 1;
     int lastSectorYIndex = WORLD_H - 1;
 
+    player->sectorPos.x = player->body.pos.x;
+    player->sectorPos.y = player->body.pos.y;
+
     // Edge check
     if (player->sectorPos.x < 0.0f) {
         bool isSectorXZero = player->sector.x == 0;
