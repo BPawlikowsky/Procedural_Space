@@ -33,64 +33,64 @@ void updateVelocity(Body *body, double delta) {
 void updateControls(Ship *player, const Input *input, float delta, int tileSize) {
     int accel = 120;
     float k = 0.6f;
-    double velMag = vecMagnatudeGet(player->vel);
+    double velMag = vecMagnatudeGet(player->body.vel);
 
     if (input->up && velMag < nTopSpeed) {
-        player->acc.y -= accel;
+        player->body.acc.y -= accel;
     } else if (input->down && velMag < nTopSpeed) {
-        player->acc.y += accel;
+        player->body.acc.y += accel;
     } else if (input->left && velMag < nTopSpeed) {
-        player->acc.x -= accel;
+        player->body.acc.x -= accel;
     } else if (input->right && velMag < nTopSpeed) {
-        player->acc.x += accel;
+        player->body.acc.x += accel;
     }
-    player->vel.x += player->acc.x * delta;
-    player->vel.y += player->acc.y * delta;
+    player->body.vel.x += player->body.acc.x * delta;
+    player->body.vel.y += player->body.acc.y * delta;
 
-    player->pos.x += player->vel.x * delta;
-    player->pos.y += player->vel.y * delta;
+    player->body.pos.x += player->body.vel.x * delta;
+    player->body.pos.y += player->body.vel.y * delta;
 
-    if (player->vel.x != 0 || player->vel.y != 0) {
+    if (player->body.vel.x != 0 || player->body.vel.y != 0) {
         float dump = expf(-k * delta);
-        player->vel.x *= dump;
-        player->vel.y *= dump;
+        player->body.vel.x *= dump;
+        player->body.vel.y *= dump;
     }
 
     int lastSectorXIndex = WORLD_W - 1;
     int lastSectorYIndex = WORLD_H - 1;
 
     // Edge check
-    if (player->pos.x < 0.0f) {
+    if (player->sectorPos.x < 0.0f) {
         bool isSectorXZero = player->sector.x == 0;
         player->sector.x = isSectorXZero ? 0 : player->sector.x - 1;
-        player->pos.x = isSectorXZero ? 0 : tileSize - fabsf(player->pos.x);
+        player->sectorPos.x = isSectorXZero ? 0 : tileSize - fabsf(player->sectorPos.x);
         if (isSectorXZero)
-            player->vel.x = 0.0f;
+            player->body.vel.x = 0.0f;
     }
-    if (player->pos.y < 0.0f) {
+    if (player->sectorPos.y < 0.0f) {
         bool isSectorYZero = player->sector.y == 0;
         player->sector.y = isSectorYZero ? 0 : player->sector.y - 1;
-        player->pos.y = isSectorYZero ? 0 : tileSize - fabsf(player->pos.y);
+        player->sectorPos.y = isSectorYZero ? 0 : tileSize - fabsf(player->sectorPos.y);
         if (isSectorYZero)
-            player->vel.y = 0.0f;
+            player->body.vel.y = 0.0f;
     }
-    if (player->pos.x > tileSize) {
+    if (player->sectorPos.x > tileSize) {
         bool isSectorOutOfBounds = player->sector.x == lastSectorXIndex;
         player->sector.x = isSectorOutOfBounds ? lastSectorXIndex : player->sector.x + 1;
-        player->pos.x = isSectorOutOfBounds ? tileSize : player->pos.x - tileSize;
+        player->sectorPos.x = isSectorOutOfBounds ? tileSize : player->sectorPos.x - tileSize;
         if (isSectorOutOfBounds)
-            player->vel.x = 0.0f;
+            player->body.vel.x = 0.0f;
     }
-    if (player->pos.y > tileSize) {
+    if (player->sectorPos.y > tileSize) {
         bool isSectorOutOfBounds = player->sector.y == lastSectorYIndex;
         player->sector.y = isSectorOutOfBounds ? lastSectorYIndex : player->sector.y + 1;
-        player->pos.y = isSectorOutOfBounds ? tileSize : player->pos.y - tileSize;
+        player->sectorPos.y = isSectorOutOfBounds ? tileSize : player->sectorPos.y - tileSize;
         if (isSectorOutOfBounds)
-            player->vel.y = 0.0f;
+            player->body.vel.y = 0.0f;
     }
 
-    player->acc.x = 0;
-    player->acc.y = 0;
+    player->body.acc.x = 0;
+    player->body.acc.y = 0;
 }
 void updatePlayerGrav(Ship *player, StarSystem **systems, double delta) {
     for (int x = 0; x < STAR_MAP_SIZE; x++) {
@@ -98,15 +98,15 @@ void updatePlayerGrav(Ship *player, StarSystem **systems, double delta) {
             const StarSystem *system = &systems[x][y];
             if (system->starSize != 0) {
                 Body body;
-                body.pos.x = player->pos.x - (system->posOnMap.x * TEX_SIZE);
-                body.pos.y = player->pos.y - (system->posOnMap.y * TEX_SIZE);
+                body.pos.x = player->body.pos.x - (system->posOnMap.x * TEX_SIZE);
+                body.pos.y = player->body.pos.y - (system->posOnMap.y * TEX_SIZE);
                 body.acc.x = body.acc.y = body.vel.x = body.vel.y = 0;
                 body.mass = PLAYER_MASS;
                 Body *cp = &body;
                 updateCircle(cp, delta, system->sunBody, system->sunModel);
                 for (int p = 0; p < system->planetCount; p++) {
-                    body.pos.x = player->pos.x - (system->posOnMap.x * TEX_SIZE);
-                    body.pos.y = player->pos.y - (system->posOnMap.y * TEX_SIZE);
+                    body.pos.x = player->body.pos.x - (system->posOnMap.x * TEX_SIZE);
+                    body.pos.y = player->body.pos.y - (system->posOnMap.y * TEX_SIZE);
                     body.acc.x = body.acc.y = body.vel.x = body.vel.y = 0;
                     body.mass = PLAYER_MASS;
                     cp = &body;

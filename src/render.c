@@ -87,8 +87,8 @@ void initShipModel(Allocator *allocator, Ship *ship, ShipModel *model) {
         model->pointsd[i] = pointd_ptr.ptr;
     }
 
-    float x = ship->pos.x;
-    float y = ship->pos.y;
+    float x = ship->body.pos.x;
+    float y = ship->body.pos.y;
 
     model->points[0]->x = x + (ship->shipSize);
     model->points[0]->y = y;
@@ -259,7 +259,7 @@ void updateTilePos(Camera *cam) {
 
 void updateShipAngle(Ship *p, ShipModel *m) {
     fvec2d p1 = {m->points[0]->x, m->points[0]->y};
-    fvec2d p2 = {m->points[0]->x + p->vel.x, m->points[0]->y + p->vel.y};
+    fvec2d p2 = {m->points[0]->x + p->body.vel.x, m->points[0]->y + p->body.vel.y};
     static double lastang;
 
     double angle = atan2(p2.x - p1.x, p1.y - p2.y);

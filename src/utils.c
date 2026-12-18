@@ -36,7 +36,8 @@ void gravity(Body *body, Body attractor, StelarObjectModel attractorModel) {
 
 float zoomCalc(Ship *player) {
     return floatRange(0, 100, nMaxZoom, nMinZoom,
-                      (player->vel.x > player->vel.y) ? player->vel.x : player->vel.y);
+                      (player->body.vel.x > player->body.vel.y) ? player->body.vel.x
+                                                                : player->body.vel.y);
 }
 
 int intRange(int oldMin, int oldMax, int newMin, int newMax, int value) {

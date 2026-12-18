@@ -23,10 +23,9 @@ typedef struct {
 typedef struct {
     float dir;
     ivec2d sector;
-    fvec2d pos;
-    vec2d acc;
-    vec2d vel;
+    fvec2d sectorPos;
     int shipSize;
+    Body body;
 } Ship;
 
 typedef struct {

@@ -6,10 +6,10 @@ void printLog(const Camera *cam, const Ship *ship, StarSystem **system, const Ar
              "%i) | zoom: %f\n",
              cam->arrMax, cam->position.x, cam->position.y, cam->sector.x, cam->sector.y,
              cam->zoom);
-    logDebug("Ship acc: (%f, %f) | dir: %f | vel: (%f, %f) | pos: (%f, %f), sec: "
+    logDebug("Ship acc: (%f, %f) | dir: %f | vel: (%f, %f) | sectorPos: (%f, %f), sec: "
              "(%i, %i)\n",
-             ship->acc.x, ship->acc.y, ship->dir, ship->vel.x, ship->vel.y, ship->pos.x,
-             ship->pos.y, ship->sector.x, ship->sector.y);
+             ship->body.acc.x, ship->body.acc.y, ship->dir, ship->body.vel.x, ship->body.vel.y,
+             ship->sectorPos.x, ship->sectorPos.y, ship->sector.x, ship->sector.y);
     int lastSector = STAR_MAP_SIZE - 1;
     logDebug("posOnMap[0][0]=(%i,%i) [%i][%i]=(%i,%i)\n", system[0][0].posOnMap.x,
              system[0][0].posOnMap.y, lastSector, lastSector,

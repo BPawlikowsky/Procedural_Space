@@ -164,12 +164,12 @@ void loop(Args *a) {
 }
 
 void initPlayer(Ship *player) {
-    player->pos.x = TEX_SIZE / 2.0f;
-    player->pos.y = TEX_SIZE / 2.0f;
-    player->acc.x = 0.0f;
-    player->acc.y = 0.0f;
-    player->vel.x = 0.0f;
-    player->vel.y = 0.0f;
+    player->sectorPos.x = TEX_SIZE / 2.0f;
+    player->sectorPos.y = TEX_SIZE / 2.0f;
+    player->body.acc.x = 0.0f;
+    player->body.acc.y = 0.0f;
+    player->body.vel.x = 0.0f;
+    player->body.vel.y = 0.0f;
     player->dir = 0.0f;
     player->sector.x = 0;
     player->sector.y = 0;
