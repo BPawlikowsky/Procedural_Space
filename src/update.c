@@ -6,7 +6,7 @@ void updateTileCirclesPos(starSystem **systems, double delta) {
         for (int y = 0; y < STAR_MAP_SIZE; y++) {
             if (systems[x][y].starSize != 0) {
                 for (int p = 0; p < systems[x][y].planetCount; p++) {
-                    planet *planet = systems[x][y].planets[p];
+                    Planet *planet = systems[x][y].planets[p];
                     updateCircle(&(planet->body), delta, systems[x][y].sun);
                 }
             }

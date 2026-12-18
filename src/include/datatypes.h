@@ -36,13 +36,13 @@ typedef struct {
     int size;
     char type;
     Body body;
-} planet;
+} Planet;
 
 typedef struct {
     ivec2d posOnMap;
     char starType;
     int starSize;
-    planet **planets;
+    Planet **planets;
     int planetCount;
     Body sun;
 } starSystem;
