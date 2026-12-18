@@ -39,7 +39,7 @@ void generateMap(int *map) {
     }
 }
 
-starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int starSize,
+StarSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int starSize,
                           int planetCount, int planetSize) {
     int nSeed = pos.y << 16 | pos.x;
 
@@ -69,7 +69,7 @@ starSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int s
         break;
     }
 
-    starSystem tileSys;
+    StarSystem tileSys;
     tileSys.posOnMap.x = pos.x;
     tileSys.posOnMap.y = pos.y;
     tileSys.starType = starType;
@@ -156,7 +156,7 @@ vec2d getOrbitalVelocity(Body *body, Body *attractor) {
     return orbitalDir;
 }
 
-starSystem generateSystemTile(Allocator *allocator, ivec2d tilePos, int *map) {
+StarSystem generateSystemTile(Allocator *allocator, ivec2d tilePos, int *map) {
     switch (map[tilePos.x + (SCREEN_HEIGHT * tilePos.y)]) {
     case 'S': {
     } break;
@@ -173,7 +173,7 @@ starSystem generateSystemTile(Allocator *allocator, ivec2d tilePos, int *map) {
         return generateSystem(allocator, tilePos, 'W', 4, 10, 6);
     } break;
     }
-    starSystem s;
+    StarSystem s;
 
     s.starSize = 0;
     s.starType = 'S';
@@ -182,7 +182,7 @@ starSystem generateSystemTile(Allocator *allocator, ivec2d tilePos, int *map) {
     return s;
 }
 
-void generateSystems(Allocator *allocator, starSystem **system, int *map) {
+void generateSystems(Allocator *allocator, StarSystem **system, int *map) {
     for (int x = 0; x < STAR_MAP_SIZE; x++) {
         for (int y = 0; y < STAR_MAP_SIZE; y++) {
             ivec2d pos = {.x = x, .y = y};

@@ -3,5 +3,5 @@
 #include "datatypes.h"
 #include "render.h"
 
-void printLog(const Camera *cam, const Ship *ship, starSystem **system, const args *a);
-void logSystemGrid(int arrMax, starSystem ***systems);
+void printLog(const Camera *cam, const Ship *ship, StarSystem **system, const args *a);
+void logSystemGrid(int arrMax, StarSystem ***systems);

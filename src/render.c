@@ -108,7 +108,7 @@ void initShipModel(Allocator *allocator, Ship *ship, ShipModel *model) {
     }
 }
 
-void renderTiles(starSystem **systems, RenderTile **renderTiles, int arrMax,
+void renderTiles(StarSystem **systems, RenderTile **renderTiles, int arrMax,
                  SDL_Renderer *renderer) {
     SDL_Color clear = {0, 0, 0, 0};
     for (int x = 0; x < arrMax; x++)
@@ -152,7 +152,7 @@ void renderMap(int *map, SDL_Renderer *renderer) {
     }
 }
 
-void renderTile(starSystem *sSystem, RenderTile *renderTile) {
+void renderTile(StarSystem *sSystem, RenderTile *renderTile) {
     if (sSystem->starSize != 0) {
         void *pixels;
         int pitch;
@@ -303,7 +303,7 @@ void updateShipAngle(Ship *p, ShipModel *m) {
     }
 }
 
-void render(starSystem **systems, Camera *cam, Ship *player, ShipModel *model) {
+void render(StarSystem **systems, Camera *cam, Ship *player, ShipModel *model) {
     // Clear screen
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);

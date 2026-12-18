@@ -1,7 +1,7 @@
 #include "include/gamelog.h"
 #include "include/logger.h"
 
-void printLog(const Camera *cam, const Ship *ship, starSystem **system, const args *a) {
+void printLog(const Camera *cam, const Ship *ship, StarSystem **system, const args *a) {
     logDebug("Camera arrMax: %i | position: (%i, %i) | sector: (%i, "
              "%i) | zoom: %f\n",
              cam->arrMax, cam->position.x, cam->position.y, cam->sector.x, cam->sector.y,
@@ -19,7 +19,7 @@ void printLog(const Camera *cam, const Ship *ship, starSystem **system, const ar
     logDebug("Updates per second: %u\n", a->updatesCounter);
 }
 
-void logSystemGrid(int arrMax, starSystem ***systems) {
+void logSystemGrid(int arrMax, StarSystem ***systems) {
     for (int y = 0; y < arrMax; y++) {
         for (int x = 0; x < arrMax; x++) {
             printf("%c ", systems[x][y]->starType);

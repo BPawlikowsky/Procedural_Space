@@ -1,7 +1,7 @@
 #include "include/update.h"
 #include "include/utils.h"
 
-void updateTileCirclesPos(starSystem **systems, double delta) {
+void updateTileCirclesPos(StarSystem **systems, double delta) {
     for (int x = 0; x < STAR_MAP_SIZE; x++) {
         for (int y = 0; y < STAR_MAP_SIZE; y++) {
             if (systems[x][y].starSize != 0) {
@@ -91,10 +91,10 @@ void updateControls(Ship *player, const Input *input, float delta, int tileSize)
     player->acc.x = 0;
     player->acc.y = 0;
 }
-void updatePlayerGrav(Ship *player, starSystem **systems, double delta) {
+void updatePlayerGrav(Ship *player, StarSystem **systems, double delta) {
     for (int x = 0; x < STAR_MAP_SIZE; x++) {
         for (int y = 0; y < STAR_MAP_SIZE; y++) {
-            const starSystem *system = &systems[x][y];
+            const StarSystem *system = &systems[x][y];
             if (system->starSize != 0) {
                 Body body;
                 body.pos.x = player->pos.x - (system->posOnMap.x * TEX_SIZE);
@@ -116,7 +116,7 @@ void updatePlayerGrav(Ship *player, starSystem **systems, double delta) {
     }
 }
 
-void update(double delta, starSystem **systems, Ship *player) {
+void update(double delta, StarSystem **systems, Ship *player) {
     // updatePlayerGrav(player, systems, delta);
 
     updateTileCirclesPos(systems, delta);

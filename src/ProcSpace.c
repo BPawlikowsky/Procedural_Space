@@ -8,7 +8,7 @@ char *title = "Procedural Space";
 uint32_t lastTick, currentTick;
 Ship player;
 int *map;
-starSystem **systems;
+StarSystem **systems;
 static const double DT = 1.0 / (double)(PHYSICS_TICK_RATE);
 double elapsedTime = 0.0;
 
@@ -33,7 +33,7 @@ int main(void) {
 
     // Allocate main game structures
     Allocator allocator = allocator_init(TOTAL_MEM);
-    AllocatorPtr systems_ptr = allocator_alloc(&allocator, sizeof(starSystem *) * STAR_MAP_SIZE);
+    AllocatorPtr systems_ptr = allocator_alloc(&allocator, sizeof(StarSystem *) * STAR_MAP_SIZE);
     if (systems_ptr.size == 0) {
         logDebug("Could not allocate systems");
     }
@@ -51,7 +51,7 @@ int main(void) {
     camera.renderTiles = render_tiles_ptr.ptr;
 
     for (int i = 0; i < STAR_MAP_SIZE; i++) {
-        AllocatorPtr ptr = allocator_alloc(&allocator, sizeof(starSystem) * STAR_MAP_SIZE);
+        AllocatorPtr ptr = allocator_alloc(&allocator, sizeof(StarSystem) * STAR_MAP_SIZE);
         AllocatorPtr tile_ptr = allocator_alloc(&allocator, sizeof(RenderTile) * STAR_MAP_SIZE);
         if (ptr.size == 0 || tile_ptr.size == 0) {
             logDebug("Could not allocate system no. %i\n", i);

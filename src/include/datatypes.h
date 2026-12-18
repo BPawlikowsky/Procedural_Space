@@ -45,7 +45,7 @@ typedef struct {
     Planet **planets;
     int planetCount;
     Body sun;
-} starSystem;
+} StarSystem;
 
 typedef struct {
     bool left;
