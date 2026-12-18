@@ -15,11 +15,9 @@ typedef struct {
 
 typedef struct {
     vec2d pos;
-    int r;
     double mass;
     vec2d acc;
     vec2d vel;
-    ivec3d color;
 } Body;
 
 typedef struct {
@@ -32,10 +30,16 @@ typedef struct {
 } Ship;
 
 typedef struct {
+    int r;
+    ivec3d color;
+} StelarObjectModel;
+
+typedef struct {
     vec2d pos;
     int size;
     char type;
     Body body;
+    StelarObjectModel model;
 } Planet;
 
 typedef struct {
@@ -44,7 +48,8 @@ typedef struct {
     int starSize;
     Planet **planets;
     int planetCount;
-    Body sun;
+    Body sunBody;
+    StelarObjectModel sunModel;
 } StarSystem;
 
 typedef struct {

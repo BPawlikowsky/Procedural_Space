@@ -75,13 +75,13 @@ StarSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int s
     tileSys.starType = starType;
     tileSys.starSize = generateRand(starSize - 3, starSize, nState);
 
-    tileSys.sun.pos.x = (int)(TEX_SIZE / 2.0f);
-    tileSys.sun.pos.y = (int)(TEX_SIZE / 2.0f);
-    tileSys.sun.r = tileSys.starSize * 10;
-    tileSys.sun.mass = (double)tileSys.starSize;
-    tileSys.sun.acc.x = tileSys.sun.acc.y = 0.0f;
-    tileSys.sun.vel.x = tileSys.sun.vel.y = 0.0f;
-    tileSys.sun.color = color;
+    tileSys.sunBody.pos.x = (int)(TEX_SIZE / 2.0f);
+    tileSys.sunBody.pos.y = (int)(TEX_SIZE / 2.0f);
+    tileSys.sunModel.r = tileSys.starSize * 10;
+    tileSys.sunBody.mass = (double)tileSys.starSize;
+    tileSys.sunBody.acc.x = tileSys.sunBody.acc.y = 0.0f;
+    tileSys.sunBody.vel.x = tileSys.sunBody.vel.y = 0.0f;
+    tileSys.sunModel.color = color;
 
     tileSys.planetCount = generateRand(1, planetCount, nState);
     AllocatorPtr planets_ptr = allocator_alloc(allocator, sizeof(Planet *) * tileSys.planetCount);
@@ -91,18 +91,19 @@ StarSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int s
         AllocatorPtr planet_ptr = allocator_alloc(allocator, sizeof(Planet));
         Planet *tempPlanet = planet_ptr.ptr;
         tempPlanet->size = generateRand(1, planetSize, nState + i);
-        int planetOrbit = (generateRand(tileSys.sun.r * 1.5, (int)(TEX_SIZE / 2), nState + i));
+        int planetOrbit = (generateRand(tileSys.sunModel.r * 1.5, (int)(TEX_SIZE / 2), nState + i));
 
-        initCircle(&tempPlanet->body, tempPlanet->size, planetOrbit, tileSys.sun);
+        initCircle(&tempPlanet->body, tempPlanet->size, planetOrbit, tileSys.sunBody,
+                   &tempPlanet->model);
 
         tempPlanet->pos.x = tempPlanet->body.pos.x;
         tempPlanet->pos.y = tempPlanet->body.pos.y;
 
         tempPlanet->type = generateRand(1, 3, nState) + 'A';
 
-        tempPlanet->body.color.x = generateRand(50, 255, nState + i * 2);
-        tempPlanet->body.color.y = generateRand(50, 255, nState + i * 3);
-        tempPlanet->body.color.z = generateRand(50, 255, nState + i);
+        tempPlanet->model.color.x = generateRand(50, 255, nState + i * 2);
+        tempPlanet->model.color.y = generateRand(50, 255, nState + i * 3);
+        tempPlanet->model.color.z = generateRand(50, 255, nState + i);
 
         tileSys.planets[i] = tempPlanet;
     }
@@ -110,11 +111,11 @@ StarSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int s
     return tileSys;
 }
 
-void initCircle(Body *body, int size, int orbit, Body sun) {
+void initCircle(Body *body, int size, int orbit, Body sun, StelarObjectModel *model) {
     uint32_t nState;
 
     body->mass = (double)size / SUN_MASS;
-    body->r = (int)(body->mass * SUN_MASS * VISUAL_PLANET_SCALING) / 2;
+    model->r = (int)(body->mass * SUN_MASS * VISUAL_PLANET_SCALING) / 2;
 
     double x = orbit * (cos(orbit)) + ((double)TEX_SIZE / 2.0);
     double y = orbit * (sin(orbit)) + ((double)TEX_SIZE / 2.0);
@@ -128,7 +129,7 @@ void initCircle(Body *body, int size, int orbit, Body sun) {
     ivec3d planetColor = {.x = generateRand(20, 255, nState),
                           .y = generateRand(20, 255, nState),
                           .z = generateRand(20, 255, nState)};
-    body->color = planetColor;
+    model->color = planetColor;
     body->vel.x = body->vel.y = body->acc.x = body->acc.y = 0;
 
     vec2d orbitalDir = getOrbitalVelocity(body, &sun);
@@ -145,7 +146,7 @@ vec2d getOrbitalVelocity(Body *body, Body *attractor) {
 
     assert(speed > 0.0 && isfinite(speed));
 
-    bool clockwise = (bool)generateRand(0, 2, attractor->r);
+    bool clockwise = (bool)generateRand(0, 2, attractor->mass);
     vec2d unitDir = vecNormalize(clockwise ? (vec2d){-diff.y, diff.x} : (vec2d){diff.y, -diff.x});
     vec2d orbitalDir = vecMagnatudeSet(unitDir, fromAU(speed));
 

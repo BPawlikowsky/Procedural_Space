@@ -17,17 +17,17 @@ uint32_t Lehmer32(uint32_t state) {
     return m2;
 }
 
-void gravity(Body *body, Body sun) {
-    vec2d diff = vecSubstract(sun.pos, body->pos);
+void gravity(Body *body, Body attractor, StelarObjectModel attractorModel) {
+    vec2d diff = vecSubstract(attractor.pos, body->pos);
     double dist = vecMagnatudeGet(diff);
 
-    if (dist <= sun.r)
-        dist = sun.r;
+    if (dist <= attractorModel.r)
+        dist = attractorModel.r;
 
     double r = toAU(dist);
 
     double distSq = (r * r);
-    double strength = (GRAVITATIONAL_CONSTANT * sun.mass) / distSq;
+    double strength = (GRAVITATIONAL_CONSTANT * attractor.mass) / distSq;
     vec2d unitDir = vecNormalize(diff);
     vec2d vel = vecMagnatudeSet(unitDir, fromAU(strength));
     body->acc.x += vel.x;

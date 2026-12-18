@@ -6,7 +6,7 @@
 
 // Updates
 void updateTileCirclesPos(StarSystem **systems, double delta);
-void updateCircle(Body *body, double delta, Body sun);
+void updateCircle(Body *body, double delta, Body sun, StelarObjectModel sunModel);
 void updateVelocity(Body *body, double delta);
 void updatePlayerGrav(Ship *player, StarSystem **systems, double delta);
 void updateControls(Ship *player, const Input *input, float delta, int tileSize);

@@ -32,7 +32,7 @@ void renderTiles(StarSystem **systems, RenderTile **renderTiles, int arrMax,
 void renderShip(SDL_Renderer *renderer, SDL_FPoint **points);
 void renderTile(StarSystem *sSystem, RenderTile *renderTile);
 void clearTexture(SDL_Texture *tex, SDL_Color *color);
-void drawCircle(Body body, ivec3d color, void *pixels, int pitch);
+void drawCircle(Body body, void *pixels, int pitch, StelarObjectModel model);
 void cleanup_video(void);
 int initRenderTiles(Allocator *allocator, RenderTile **renderTiles);
 void updateSize(int arrMax, RenderTile **renderTiles, float zoom);

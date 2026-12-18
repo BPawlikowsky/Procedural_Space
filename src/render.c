@@ -157,10 +157,9 @@ void renderTile(StarSystem *sSystem, RenderTile *renderTile) {
         void *pixels;
         int pitch;
         if (SDL_LockTexture(renderTile->texture, NULL, &pixels, &pitch) == 0) {
-            drawCircle(sSystem->sun, sSystem->sun.color, pixels, pitch);
+            drawCircle(sSystem->sunBody, pixels, pitch, sSystem->sunModel);
             for (int i = 0; i < sSystem->planetCount; i++) {
-                drawCircle(sSystem->planets[i]->body, sSystem->planets[i]->body.color, pixels,
-                           pitch);
+                drawCircle(sSystem->planets[i]->body, pixels, pitch, sSystem->planets[i]->model);
             }
             SDL_UnlockTexture(renderTile->texture);
         } else
@@ -191,10 +190,10 @@ void clearTexture(SDL_Texture *tex, SDL_Color *color) {
         logDebug("[Clear Texture] Failed to lock texture: %s\n", SDL_GetError());
 }
 
-void drawCircle(Body body, ivec3d color, void *pixels, int pitch) {
+void drawCircle(Body body, void *pixels, int pitch, StelarObjectModel model) {
     int ALPHA = 255;
-    for (int fill = 0; fill < body.r; fill++)
-        for (float t = 0.0; t < 2 * 3.142; t += 1.0 / body.r) {
+    for (int fill = 0; fill < model.r; fill++)
+        for (float t = 0.0; t < 2 * 3.142; t += 1.0 / model.r) {
             int x = body.pos.x;
             int y = body.pos.y;
             x += fill * cos(t);
@@ -203,10 +202,10 @@ void drawCircle(Body body, ivec3d color, void *pixels, int pitch) {
             if (x < TEX_SIZE && x > 0 && y < TEX_SIZE && y > 0) {
                 Uint32 *dst = (Uint32 *)((Uint8 *)pixels + y * pitch);
                 dst += x;
-                *dst =
-                    ((((uint32_t)color.x) << 16) | (((uint32_t)color.y) << 8) | ((uint32_t)color.z))
-                        << 8 |
-                    (ALPHA);
+                *dst = ((((uint32_t)model.color.x) << 16) | (((uint32_t)model.color.y) << 8) |
+                        ((uint32_t)model.color.z))
+                           << 8 |
+                       (ALPHA);
             }
         }
 }
