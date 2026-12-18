@@ -12,7 +12,7 @@ StarSystem **systems;
 static const double DT = 1.0 / (double)(PHYSICS_TICK_RATE);
 double elapsedTime = 0.0;
 
-void loop(args *a);
+void loop(Args *a);
 void initPlayer(Ship *player);
 
 size_t TOTAL_MEM = 1024 * 1024 * 42;
@@ -91,8 +91,8 @@ int main(void) {
 
     // Game loop args
     bool done = false;
-    AllocatorPtr args_ptr = allocator_alloc(&allocator, sizeof(args));
-    args *a = args_ptr.ptr;
+    AllocatorPtr args_ptr = allocator_alloc(&allocator, sizeof(Args));
+    Args *a = args_ptr.ptr;
     a->allocator = &allocator;
     a->accumulator = 0.0;
     a->updatesCounter = 0;
@@ -110,7 +110,7 @@ int main(void) {
     return 0;
 }
 
-void loop(args *a) {
+void loop(Args *a) {
     SDL_Event event;
 
     // Time tracking

@@ -11,7 +11,7 @@ typedef struct {
     double accumulator;
     Allocator *allocator;
     uint32_t updatesCounter;
-} args;
+} Args;
 
 typedef struct {
     vec2d pos;
