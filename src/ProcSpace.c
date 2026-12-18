@@ -6,14 +6,14 @@
 
 char *title = "Procedural Space";
 uint32_t lastTick, currentTick;
-ship player;
+Ship player;
 int *map;
 starSystem **systems;
 static const double DT = 1.0 / (double)(PHYSICS_TICK_RATE);
 double elapsedTime = 0.0;
 
 void loop(args *a);
-void initPlayer(ship *player);
+void initPlayer(Ship *player);
 
 size_t TOTAL_MEM = 1024 * 1024 * 42;
 
@@ -163,7 +163,7 @@ void loop(args *a) {
     }
 }
 
-void initPlayer(ship *player) {
+void initPlayer(Ship *player) {
     player->pos.x = TEX_SIZE / 2.0f;
     player->pos.y = TEX_SIZE / 2.0f;
     player->acc.x = 0.0f;

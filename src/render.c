@@ -72,7 +72,7 @@ int initRenderTiles(Allocator *allocator, RenderTile **renderTiles) {
     return 0;
 }
 
-void initShipModel(Allocator *allocator, ship *ship, ShipModel *model) {
+void initShipModel(Allocator *allocator, Ship *ship, ShipModel *model) {
     ship->shipSize = 5.0f;
 
     AllocatorPtr points_ptr = allocator_alloc(allocator, sizeof(SDL_FPoint *) * 6);
@@ -258,7 +258,7 @@ void updateTilePos(Camera *cam) {
     }
 }
 
-void updateShipAngle(ship *p, ShipModel *m) {
+void updateShipAngle(Ship *p, ShipModel *m) {
     fvec2d p1 = {m->points[0]->x, m->points[0]->y};
     fvec2d p2 = {m->points[0]->x + p->vel.x, m->points[0]->y + p->vel.y};
     static double lastang;
@@ -303,7 +303,7 @@ void updateShipAngle(ship *p, ShipModel *m) {
     }
 }
 
-void render(starSystem **systems, Camera *cam, ship *player, ShipModel *model) {
+void render(starSystem **systems, Camera *cam, Ship *player, ShipModel *model) {
     // Clear screen
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);

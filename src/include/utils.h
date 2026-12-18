@@ -9,6 +9,6 @@ double doubleRange(double oldMin, double oldMax, double newMin, double newMax, d
 int generateRand(int nMin, int nMax, uint32_t nState);
 uint32_t Lehmer32(uint32_t state);
 void gravity(Body *body, Body sun);
-float zoomCalc(ship *player);
+float zoomCalc(Ship *player);
 double fromAU(double val);
 double toAU(double val);

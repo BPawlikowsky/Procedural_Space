@@ -7,7 +7,7 @@ static const float fixedStepSize = (1.0 / 60.0);
 void test_update_controls(void) {
     // TEST 1 pos.x cross boundry
     // given
-    ship testShip = {0};
+    Ship testShip = {0};
     testShip.pos.x = 1023.99f;
     testShip.pos.y = 0.0f;
     testShip.sector.x = 1;

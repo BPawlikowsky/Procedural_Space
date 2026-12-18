@@ -29,7 +29,7 @@ void updateVelocity(Body *body, double delta) {
     body->acc.y = 0.0;
 }
 
-void updateControls(ship *player, const Input *input, float delta, int tileSize) {
+void updateControls(Ship *player, const Input *input, float delta, int tileSize) {
     int accel = 120;
     float k = 0.6f;
     double velMag = vecMagnatudeGet(player->vel);
@@ -91,7 +91,7 @@ void updateControls(ship *player, const Input *input, float delta, int tileSize)
     player->acc.x = 0;
     player->acc.y = 0;
 }
-void updatePlayerGrav(ship *player, starSystem **systems, double delta) {
+void updatePlayerGrav(Ship *player, starSystem **systems, double delta) {
     for (int x = 0; x < STAR_MAP_SIZE; x++) {
         for (int y = 0; y < STAR_MAP_SIZE; y++) {
             const starSystem *system = &systems[x][y];
@@ -116,7 +116,7 @@ void updatePlayerGrav(ship *player, starSystem **systems, double delta) {
     }
 }
 
-void update(double delta, starSystem **systems, ship *player) {
+void update(double delta, starSystem **systems, Ship *player) {
     // updatePlayerGrav(player, systems, delta);
 
     updateTileCirclesPos(systems, delta);

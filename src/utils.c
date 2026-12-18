@@ -34,7 +34,7 @@ void gravity(Body *body, Body sun) {
     body->acc.y += vel.y;
 }
 
-float zoomCalc(ship *player) {
+float zoomCalc(Ship *player) {
     return floatRange(0, 100, nMaxZoom, nMinZoom,
                       (player->vel.x > player->vel.y) ? player->vel.x : player->vel.y);
 }

@@ -1,7 +1,7 @@
 #include "include/gamelog.h"
 #include "include/logger.h"
 
-void printLog(const Camera *cam, const ship *ship, starSystem **system, const args *a) {
+void printLog(const Camera *cam, const Ship *ship, starSystem **system, const args *a) {
     logDebug("Camera arrMax: %i | position: (%i, %i) | sector: (%i, "
              "%i) | zoom: %f\n",
              cam->arrMax, cam->position.x, cam->position.y, cam->sector.x, cam->sector.y,

@@ -29,10 +29,10 @@ typedef struct {
     vec2d acc;
     vec2d vel;
     int shipSize;
-} ship;
+} Ship;
 
 typedef struct {
-    ivec2d pos;
+    vec2d pos;
     int size;
     char type;
     Body body;
