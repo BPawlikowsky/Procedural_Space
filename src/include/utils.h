@@ -8,7 +8,7 @@ float floatRange(float oldMin, float oldMax, float newMin, float newMax, float v
 double doubleRange(double oldMin, double oldMax, double newMin, double newMax, double value);
 int generateRand(int nMin, int nMax, uint32_t nState);
 uint32_t Lehmer32(uint32_t state);
-void gravity(circle *c, circle sun);
+void gravity(Body *body, Body sun);
 float zoomCalc(ship *player);
 double fromAU(double val);
 double toAU(double val);

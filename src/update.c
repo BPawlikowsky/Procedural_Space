@@ -7,26 +7,26 @@ void updateTileCirclesPos(starSystem **systems, double delta) {
             if (systems[x][y].starSize != 0) {
                 for (int p = 0; p < systems[x][y].planetCount; p++) {
                     planet *planet = systems[x][y].planets[p];
-                    updateCircle(&(planet->c), delta, systems[x][y].sun);
+                    updateCircle(&(planet->body), delta, systems[x][y].sun);
                 }
             }
         }
     }
 }
 
-void updateCircle(circle *c, double delta, circle sun) {
-    gravity(c, sun);
-    updateVelocity(c, delta);
+void updateCircle(Body *body, double delta, Body sun) {
+    gravity(body, sun);
+    updateVelocity(body, delta);
 }
 
-void updateVelocity(circle *c, double delta) {
-    c->vel.x += c->acc.x * delta;
-    c->vel.y += c->acc.y * delta;
-    c->pos.x += c->vel.x * delta;
-    c->pos.y += c->vel.y * delta;
+void updateVelocity(Body *body, double delta) {
+    body->vel.x += body->acc.x * delta;
+    body->vel.y += body->acc.y * delta;
+    body->pos.x += body->vel.x * delta;
+    body->pos.y += body->vel.y * delta;
 
-    c->acc.x = 0.0;
-    c->acc.y = 0.0;
+    body->acc.x = 0.0;
+    body->acc.y = 0.0;
 }
 
 void updateControls(ship *player, const Input *input, float delta, int tileSize) {
@@ -96,20 +96,20 @@ void updatePlayerGrav(ship *player, starSystem **systems, double delta) {
         for (int y = 0; y < STAR_MAP_SIZE; y++) {
             const starSystem *system = &systems[x][y];
             if (system->starSize != 0) {
-                circle c;
-                c.pos.x = player->pos.x - (system->posOnMap.x * TEX_SIZE);
-                c.pos.y = player->pos.y - (system->posOnMap.y * TEX_SIZE);
-                c.acc.x = c.acc.y = c.vel.x = c.vel.y = 0;
-                c.mass = PLAYER_MASS;
-                circle *cp = &c;
+                Body body;
+                body.pos.x = player->pos.x - (system->posOnMap.x * TEX_SIZE);
+                body.pos.y = player->pos.y - (system->posOnMap.y * TEX_SIZE);
+                body.acc.x = body.acc.y = body.vel.x = body.vel.y = 0;
+                body.mass = PLAYER_MASS;
+                Body *cp = &body;
                 updateCircle(cp, delta, system->sun);
                 for (int p = 0; p < system->planetCount; p++) {
-                    c.pos.x = player->pos.x - (system->posOnMap.x * TEX_SIZE);
-                    c.pos.y = player->pos.y - (system->posOnMap.y * TEX_SIZE);
-                    c.acc.x = c.acc.y = c.vel.x = c.vel.y = 0;
-                    c.mass = PLAYER_MASS;
-                    cp = &c;
-                    updateCircle(cp, delta, system->planets[p]->c);
+                    body.pos.x = player->pos.x - (system->posOnMap.x * TEX_SIZE);
+                    body.pos.y = player->pos.y - (system->posOnMap.y * TEX_SIZE);
+                    body.acc.x = body.acc.y = body.vel.x = body.vel.y = 0;
+                    body.mass = PLAYER_MASS;
+                    cp = &body;
+                    updateCircle(cp, delta, system->planets[p]->body);
                 }
             }
         }

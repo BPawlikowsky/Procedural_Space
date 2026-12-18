@@ -20,7 +20,7 @@ typedef struct {
     vec2d acc;
     vec2d vel;
     ivec3d color;
-} circle;
+} Body;
 
 typedef struct {
     float dir;
@@ -35,7 +35,7 @@ typedef struct {
     ivec2d pos;
     int size;
     char type;
-    circle c;
+    Body body;
 } planet;
 
 typedef struct {
@@ -44,7 +44,7 @@ typedef struct {
     int starSize;
     planet **planets;
     int planetCount;
-    circle sun;
+    Body sun;
 } starSystem;
 
 typedef struct {
