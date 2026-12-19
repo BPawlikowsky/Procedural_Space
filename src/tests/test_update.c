@@ -103,4 +103,10 @@ void test_update_player_controls(void) {
     expect(testShip.body.vel.y, 0.0);
 
     printf("test_update_player_controls: PASSED\n");
+
+    for (int x = 0; x < STAR_MAP_SIZE; x++) {
+        free(systems[x]);
+    }
+    free(systems);
+    free(planets);
 }
