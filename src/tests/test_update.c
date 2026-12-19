@@ -4,13 +4,13 @@
 
 static const double fixedStepSize = (1.0 / 60.0);
 
-void test_update_controls(void) {
+void test_update_player_controls(void) {
     // TEST 1 pos.x cross boundry
     // given
     StarSystem system = {0};
     Planet *planet = {0};
     Planet **planets = malloc(sizeof(Planet *));
-    planets[0] = &planet;
+    planets[0] = planet;
     system.planets = planets;
     system.starSize = 0;
     StarSystem **systems = malloc(sizeof(StarSystem *) * STAR_MAP_SIZE);
@@ -43,8 +43,8 @@ void test_update_controls(void) {
 
     // TEST 2 pos.y cross boundry
     // given
-    testShip.body.pos.x = 0.0f;
-    testShip.body.pos.y = 1023.99f;
+    testShip.body.pos.x = 0.0;
+    testShip.body.pos.y = 1023.99;
     testShip.sector.x = 1;
     testShip.sector.y = 1;
     testShip.body.acc.x = 0;
@@ -55,7 +55,7 @@ void test_update_controls(void) {
     testInput.down = true;
 
     // when
-    update(fixedStepSize, (StarSystem **)&systems[0][0], &testShip, &testInput, TEX_SIZE);
+    update(fixedStepSize, systems, &testShip, &testInput, TEX_SIZE);
 
     // then
     expect(testShip.body.pos.y, expected);
@@ -63,8 +63,8 @@ void test_update_controls(void) {
 
     // TEST 3 sector upper boundry X
     // given
-    testShip.body.pos.x = 1023.99f;
-    testShip.body.pos.y = 0.0f;
+    testShip.body.pos.x = 1023.99;
+    testShip.body.pos.y = 0.0;
     testShip.sector.x = WORLD_W - 1;
     testShip.sector.y = 1;
     testShip.body.acc.x = 0;
@@ -75,17 +75,17 @@ void test_update_controls(void) {
     testInput.right = true;
 
     // when
-    update(fixedStepSize, (StarSystem **)&systems[0][0], &testShip, &testInput, TEX_SIZE);
+    update(fixedStepSize, systems, &testShip, &testInput, TEX_SIZE);
 
     // then
-    expect(testShip.body.pos.x, 1024.0f);
-    expect(testShip.body.vel.x, 0.0f);
+    expect(testShip.body.pos.x, 1024.0);
+    expect(testShip.body.vel.x, 0.0);
     testInput.right = false;
 
     // TEST 4 sector upper boundry Y
     // given
-    testShip.body.pos.x = 0.0f;
-    testShip.body.pos.y = 1023.99f;
+    testShip.body.pos.x = 0.0;
+    testShip.body.pos.y = 1023.99;
     testShip.sector.x = 1;
     testShip.sector.y = WORLD_H - 1;
     testShip.body.acc.x = 0;
@@ -96,11 +96,11 @@ void test_update_controls(void) {
     testInput.down = true;
 
     // when
-    update(fixedStepSize, (StarSystem **)&systems[0][0], &testShip, &testInput, TEX_SIZE);
+    update(fixedStepSize, systems, &testShip, &testInput, TEX_SIZE);
 
     // then
-    expect(testShip.body.pos.y, 1024.0f);
-    expect(testShip.body.vel.y, 0.0f);
+    expect(testShip.body.pos.y, 1024.0);
+    expect(testShip.body.vel.y, 0.0);
 
-    printf("test_update_controls: PASSED\n");
+    printf("test_update_player_controls: PASSED\n");
 }
