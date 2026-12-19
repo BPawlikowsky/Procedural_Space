@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/time.h>
+#include <time.h>
 
 static void getTimeStr(char *buffer, size_t size) {
     struct timeval tp;
