@@ -1,11 +1,17 @@
-#pragma once
 #include "include/expect.h"
-#include <assert.h>
-#include <stdio.h>
 
-void expectFloat(float actual, float expected) {
+void expectFloat(float actual, float expected, unsigned int line, const char *file,
+                 const char *func) {
     if (actual != expected) {
         printf("Actual: %f\nExpected: %f\n", actual, expected);
+        __assert_rtn(func, file, line, "actual == expected");
     }
-    assert(actual == expected);
+}
+
+void expectDouble(double actual, double expected, unsigned int line, const char *file,
+                  const char *func) {
+    if (actual != expected) {
+        printf("Actual: %f\nExpected: %f\n", actual, expected);
+        __assert_rtn(func, file, line, "actual == expected");
+    }
 }
