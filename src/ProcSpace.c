@@ -151,6 +151,8 @@ void loop(Args *a) {
         (a->updatesCounter)++;
     }
 
+    cameraFollow(&player, &camera);
+
     // Render
     render(systems, &camera, &player, &shipModel);
 

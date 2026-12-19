@@ -13,6 +13,7 @@ typedef struct {
 
 typedef struct {
     ivec2d sector;
+    vec2d sectorPos;
     ivec2d position;
     float zoom;
     int arrMax;
@@ -40,3 +41,4 @@ void updateTilePos(Camera *cam);
 void initShipModel(Allocator *allocator, Ship *ship, ShipModel *model);
 void updateShipAngle(Ship *p, ShipModel *shipModel);
 void render(StarSystem **systems, Camera *cam, Ship *player, ShipModel *model);
+void cameraFollow(const Ship *player, Camera *camera);

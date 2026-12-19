@@ -257,6 +257,14 @@ void updateTilePos(Camera *cam) {
     }
 }
 
+void cameraFollow(const Ship *player, Camera *camera) {
+    camera->sector.x = player->sector.x;
+    camera->sector.y = player->sector.y;
+
+    camera->sectorPos.x = player->sectorPos.x;
+    camera->sectorPos.y = player->sectorPos.y;
+}
+
 void updateShipAngle(Ship *p, ShipModel *m) {
     fvec2d p1 = {m->points[0]->x, m->points[0]->y};
     fvec2d p2 = {m->points[0]->x + p->body.vel.x, m->points[0]->y + p->body.vel.y};
