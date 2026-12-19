@@ -3,19 +3,16 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/time.h>
-#include <time.h>
 
-static void getTimeStr(char *buffer) {
+static void getTimeStr(char *buffer, size_t size) {
     struct timeval tp;
-    time_t now = time(NULL);
-    struct tm *t = localtime(&now);
-    strftime(buffer, 50, "[%d-%m-%Y][%H:%M:%S", t);
-
     gettimeofday(&tp, NULL);
+    struct tm *t = localtime(&tp.tv_sec);
+    size_t n = strftime(buffer, size, "[%d-%m-%Y][%H:%M:%S", t);
 
-    long milis = (tp.tv_sec * 1000 + tp.tv_usec / 1000) - (now * 1000);
+    long milis = tp.tv_usec / 1000;
 
-    sprintf(buffer, "%s:%04ld]", buffer, milis);
+    snprintf(buffer + n, size - n, ":%04ld]", milis);
 }
 
 void logDebug(const char *fmt, ...) {
@@ -24,7 +21,7 @@ void logDebug(const char *fmt, ...) {
 
     char buffer[50];
 
-    getTimeStr(buffer);
+    getTimeStr(buffer, 50);
 
     printf("%s[DEBUG] ", buffer);
     vprintf(fmt, args);

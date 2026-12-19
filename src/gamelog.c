@@ -17,7 +17,6 @@ void printLog(const Camera *cam, const Ship *ship, StarSystem **system, const Ar
     logDebug("Allocator capacity: %zu, size: %zu, items: %zu\n", a->allocator->capacity,
              a->allocator->size, a->allocator->items_size);
     logDebug("Updates per second: %u\n", a->updatesCounter);
-    // gamelog.c, printLog
     logDebug("Camera sector: (%i, %i) | pos: (%.2f, %.2f) | zoom: %.2f\n", cam->sector.x,
              cam->sector.y, cam->sectorPos.x, cam->sectorPos.y, cam->zoom);
 }
