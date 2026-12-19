@@ -104,6 +104,7 @@ static void applySectorMovement(Ship *player, int tileSize) {
     player->sectorPos.y = player->body.pos.y;
 }
 
+#if 0
 static void updatePlayerGrav(Ship *player, StarSystem **systems) {
     for (int x = 0; x < STAR_MAP_SIZE; x++) {
         for (int y = 0; y < STAR_MAP_SIZE; y++) {
@@ -128,6 +129,7 @@ static void updatePlayerGrav(Ship *player, StarSystem **systems) {
         }
     }
 }
+#endif
 
 void update(double delta, StarSystem **systems, Ship *player, Input *input, int tileSize) {
     applyThrust(&player->body, input);
