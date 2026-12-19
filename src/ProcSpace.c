@@ -172,6 +172,7 @@ void initPlayer(Ship *player) {
     player->body.acc.y = 0.0f;
     player->body.vel.x = 0.0f;
     player->body.vel.y = 0.0f;
+    player->body.mass = PLAYER_MASS;
     player->dir = 0.0f;
     player->sector.x = 0;
     player->sector.y = 0;
