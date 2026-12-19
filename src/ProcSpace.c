@@ -146,8 +146,7 @@ void loop(Args *a) {
 
     while (a->accumulator >= DT) {
         // Update
-        updateControls(&player, &input, DT, TEX_SIZE);
-        update(DT, systems, &player);
+        update(DT, systems, &player, &input, TEX_SIZE);
         (a->accumulator) -= DT;
         (a->updatesCounter)++;
     }
