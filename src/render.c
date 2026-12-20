@@ -45,7 +45,7 @@ RenderTile generateTexture(Allocator *allocator, int x, int y) {
     // SDL_Color white = {255, 255, 255, 255};
 
     AllocatorPtr rect_ptr = allocator_alloc(allocator, sizeof(SDL_Rect));
-    SDL_Rect *rect = rect_ptr.ptr;
+    SDL_FRect *rect = rect_ptr.ptr;
     SDL_Texture *texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
                                              SDL_TEXTUREACCESS_STREAMING, TEX_SIZE, TEX_SIZE);
     if (texture == NULL) {
@@ -113,17 +113,26 @@ void renderTiles(StarSystem **systems, RenderTile **renderTiles, int arrMax,
     SDL_Color clear = {0, 0, 0, 0};
     for (int x = 0; x < arrMax; x++)
         for (int y = 0; y < arrMax; y++) {
-            clearTexture(renderTiles[x][y].texture, &clear);
-            renderTile(&systems[x][y], &renderTiles[x][y]);
-            SDL_RenderCopy(renderer, renderTiles[x][y].texture, NULL, renderTiles[x][y].rect);
+            RenderTile *t = &renderTiles[x][y];
+
+            if (!t->visible)
+                continue;
+
+            clearTexture(t->texture, &clear);
+            renderTile(&systems[t->sector.x][t->sector.y], t);
+            SDL_RenderCopyF(renderer, t->texture, NULL, t->rect);
         }
 }
 
 void renderOutline(RenderTile **renderTiles, int arrMax, SDL_Renderer *renderer) {
     SDL_SetRenderDrawColor(renderer, 20, 20, 20, SDL_ALPHA_OPAQUE);
     for (int x = 0; x < arrMax; x++)
-        for (int y = 0; y < arrMax; y++)
-            SDL_RenderDrawRect(renderer, renderTiles[x][y].rect);
+        for (int y = 0; y < arrMax; y++) {
+            RenderTile *t = &renderTiles[x][y];
+            if (!t->visible)
+                continue;
+            SDL_RenderDrawRectF(renderer, t->rect);
+        }
 }
 
 void renderMap(int *map, SDL_Renderer *renderer) {
@@ -224,35 +233,42 @@ void updateSize(int arrMax, RenderTile **renderTiles, float zoom) {
         }
 }
 
-void updateTilePos(Camera *cam) {
-    int width = TEX_SIZE;
-    int height = TEX_SIZE;
-    ivec2d vtemp = cam->position;
-    int px = (cam->position.x - (vtemp.x * width)) * cam->zoom;
-    int py = (cam->position.y - (vtemp.y * height)) * cam->zoom;
-    int halfWidth = (int)(width / 2);
-    int halfHeight = (int)(height / 2);
+static vec2d worldToScreen(const Camera *cam, ivec2d sector, vec2d sectorPos) {
+    vec2d result = {0};
+    ivec2d sectorDiff = ivecSubstract(sector, cam->sector);
+    vec2d sectorPosDiff = vecSubstract(sectorPos, cam->sectorPos);
 
-    int arrMin = 0;
-    int arrHalf = (int)((cam->arrMax - 1) / 2);
-    int zero = intRange(-arrHalf, arrHalf, arrMin, cam->arrMax - 1, 0);
-    if (zero >= 0) {
-        int x = width - px - ((TEX_SIZE - SCREEN_WIDTH) / 2);
-        int y = height - py - ((TEX_SIZE - SCREEN_HEIGHT) / 2);
-        cam->renderTiles[zero][zero].rect->x = intRange(0, width, -halfWidth, halfWidth, x);
-        cam->renderTiles[zero][zero].rect->y = intRange(0, height, -halfHeight, halfHeight, y);
-    }
+    result.x = (sectorDiff.x * TEX_SIZE + sectorPosDiff.x) * cam->zoom + SCREEN_WIDTH / 2.0;
+    result.y = (sectorDiff.y * TEX_SIZE + sectorPosDiff.y) * cam->zoom + SCREEN_HEIGHT / 2.0;
+
+    return result;
+}
+
+static bool isSectorInWorld(ivec2d sector) {
+    return sector.x >= 0 && sector.x < WORLD_W && sector.y >= 0 && sector.y < WORLD_H;
+}
+
+void updateTilePos(Camera *cam) {
+    int half = cam->arrMax / 2;
+    const vec2d tileTopLeft = {0.0, 0.0};
+    const vec2d tileBottomRight = {TEX_SIZE, TEX_SIZE};
 
     for (int x = 0; x < cam->arrMax; x++) {
         for (int y = 0; y < cam->arrMax; y++) {
-            int tempx = intRange(arrMin, cam->arrMax - 1, -arrHalf, arrHalf, x);
-            int tempy = intRange(arrMin, cam->arrMax - 1, -arrHalf, arrHalf, y);
-            if (zero >= 0) {
-                cam->renderTiles[x][y].rect->x = cam->renderTiles[zero][zero].rect->x +
-                                                 (cam->renderTiles[zero][zero].rect->w * tempx);
-                cam->renderTiles[x][y].rect->y = cam->renderTiles[zero][zero].rect->y +
-                                                 (cam->renderTiles[zero][zero].rect->h * tempy);
-            }
+            RenderTile *tile = &cam->renderTiles[x][y];
+
+            ivec2d sector = {.x = cam->sector.x + x - half, .y = cam->sector.y + y - half};
+
+            tile->sector = sector;
+            tile->visible = isSectorInWorld(sector);
+
+            vec2d a = worldToScreen(cam, sector, tileTopLeft);
+            vec2d b = worldToScreen(cam, sector, tileBottomRight);
+
+            tile->rect->x = (float)a.x;
+            tile->rect->y = (float)a.y;
+            tile->rect->w = (float)(b.x - a.x);
+            tile->rect->h = (float)(b.y - a.y);
         }
     }
 }

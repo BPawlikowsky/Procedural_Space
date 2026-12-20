@@ -7,8 +7,10 @@
 #include <SDL2/SDL.h>
 
 typedef struct {
-    SDL_Rect *rect;
+    SDL_FRect *rect;
     SDL_Texture *texture;
+    bool visible;
+    ivec2d sector;
 } RenderTile;
 
 typedef struct {
