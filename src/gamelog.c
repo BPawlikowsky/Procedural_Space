@@ -2,9 +2,9 @@
 #include "include/logger.h"
 
 void printLog(const Camera *cam, const Ship *ship, StarSystem **system, const Args *a) {
-    logDebug("Camera arrMax: %i | position: (%i, %i) | sector: (%i, "
+    logDebug("Camera arrMax: %i | position: (%f, %f) | sector: (%i, "
              "%i) | zoom: %.2f\n",
-             cam->arrMax, cam->position.x, cam->position.y, cam->sector.x, cam->sector.y,
+             cam->arrMax, cam->sectorPos.x, cam->sectorPos.y, cam->sector.x, cam->sector.y,
              cam->zoom);
     logDebug("Ship acc: (%.2f, %.2f) | dir: %.2f | vel: (%.2f, %.2f) | pos: (%.2f, %.2f), sec: "
              "(%i, %i)\n",
