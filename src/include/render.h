@@ -28,19 +28,8 @@ typedef struct {
 } ShipModel;
 
 int init_video(char *title);
-void renderMap(int *map, SDL_Renderer *renderer);
-void renderOutline(RenderTile **renderTiles, int arrMax, SDL_Renderer *renderer);
-void renderTiles(StarSystem **systems, RenderTile **renderTiles, int arrMax,
-                 SDL_Renderer *renderer);
-void renderShip(SDL_Renderer *renderer, SDL_FPoint **points);
-void renderTile(StarSystem *sSystem, RenderTile *renderTile);
-void clearTexture(SDL_Texture *tex, SDL_Color *color);
-void drawCircle(Body body, void *pixels, int pitch, StelarObjectModel model);
 void cleanup_video(void);
 int initRenderTiles(Allocator *allocator, RenderTile **renderTiles);
-void updateSize(int arrMax, RenderTile **renderTiles, float zoom);
-void updateTilePos(Camera *cam);
 void initShipModel(Allocator *allocator, Ship *ship, ShipModel *model);
-void updateShipAngle(Ship *p, ShipModel *shipModel);
 void render(StarSystem **systems, Camera *cam, Ship *player, ShipModel *model);
 void cameraFollow(const Ship *player, Camera *camera);
