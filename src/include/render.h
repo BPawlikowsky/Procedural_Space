@@ -16,7 +16,6 @@ typedef struct {
 typedef struct {
     ivec2d sector;
     vec2d sectorPos;
-    ivec2d position;
     float zoom;
     int arrMax;
     RenderTile **renderTiles;
