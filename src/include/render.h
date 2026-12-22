@@ -22,13 +22,13 @@ typedef struct {
 } Camera;
 
 typedef struct {
-    SDL_FPoint **points;
-    SDL_FPoint **pointsd;
+    double size;
+    double angle;
 } ShipModel;
 
 int init_video(char *title);
 void cleanup_video(void);
 int initRenderTiles(Allocator *allocator, RenderTile **renderTiles);
-void initShipModel(Allocator *allocator, Ship *ship, ShipModel *model);
+void initShipModel(ShipModel *model);
 void render(StarSystem **systems, Camera *cam, Ship *player, ShipModel *model);
 void cameraFollow(const Ship *player, Camera *camera);

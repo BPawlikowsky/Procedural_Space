@@ -1,5 +1,14 @@
 #include "include/render.h"
 #include "include/logger.h"
+#include "include/transform2d.h"
+
+static const vec2d SHIP_SHAPE[] = {
+    {1.0, 0.0},   // nose
+    {-0.5, 0.5},  // rear right (+y is down on screen)
+    {-0.5, -0.5}, // rear left
+    {1.0, 0.0},   // back to the nose, closing the outline
+};
+#define SHIP_VERTS (int)(sizeof SHIP_SHAPE / sizeof SHIP_SHAPE[0])
 
 SDL_FRect r;
 SDL_Color background = {0, 0, 0, 255};
@@ -16,16 +25,20 @@ static void clearTexture(SDL_Texture *tex, SDL_Color *color) {
             Uint32 *dst = (Uint32 *)((Uint8 *)pixels + i * pitch);
             for (int j = 0; j < TEX_SIZE; j++) {
                 // logDebug("[%d][%d] %d\n", i, j, *dst);
-                *dst++ = ((color->r << 16) | (color->g << 8) | (color->b)) << 8 | (color->a);
+                *dst++ = ((color->r << 16) | (color->g << 8) | (color->b))
+                             << 8 |
+                         (color->a);
             }
         }
 
         SDL_UnlockTexture(tex);
     } else
-        logDebug("[Clear Texture] Failed to lock texture: %s\n", SDL_GetError());
+        logDebug(
+            "[Clear Texture] Failed to lock texture: %s\n", SDL_GetError());
 }
 
-static void drawCircle(Body body, void *pixels, int pitch, StelarObjectModel model) {
+static void
+drawCircle(Body body, void *pixels, int pitch, StelarObjectModel model) {
     int ALPHA = 255;
     for (int fill = 0; fill < model.r; fill++)
         for (float t = 0.0; t < 2 * 3.142; t += 1.0 / model.r) {
@@ -37,7 +50,8 @@ static void drawCircle(Body body, void *pixels, int pitch, StelarObjectModel mod
             if (x < TEX_SIZE && x > 0 && y < TEX_SIZE && y > 0) {
                 Uint32 *dst = (Uint32 *)((Uint8 *)pixels + y * pitch);
                 dst += x;
-                *dst = ((((uint32_t)model.color.x) << 16) | (((uint32_t)model.color.y) << 8) |
+                *dst = ((((uint32_t)model.color.x) << 16) |
+                        (((uint32_t)model.color.y) << 8) |
                         ((uint32_t)model.color.z))
                            << 8 |
                        (ALPHA);
@@ -53,15 +67,18 @@ static RenderTile generateTexture(Allocator *allocator, int x, int y) {
 
     AllocatorPtr rect_ptr = allocator_alloc(allocator, sizeof(SDL_FRect));
     SDL_FRect *rect = rect_ptr.ptr;
-    SDL_Texture *texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
-                                             SDL_TEXTUREACCESS_STREAMING, TEX_SIZE, TEX_SIZE);
+    SDL_Texture *texture = SDL_CreateTexture(
+        renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_STREAMING,
+        TEX_SIZE, TEX_SIZE);
     if (texture == NULL) {
-        logDebug("[%d][%d] Failed to create texture: %s\n", x, y, SDL_GetError());
+        logDebug(
+            "[%d][%d] Failed to create texture: %s\n", x, y, SDL_GetError());
         RenderTile result = {.rect = NULL, .texture = NULL};
         return result;
     }
     if (SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND)) {
-        logDebug("[%d][%d] Failed to create texture: %s\n", x, y, SDL_GetError());
+        logDebug(
+            "[%d][%d] Failed to create texture: %s\n", x, y, SDL_GetError());
         RenderTile result = {.rect = NULL, .texture = NULL};
         return result;
     }
@@ -76,24 +93,29 @@ static void renderTile(StarSystem *sSystem, RenderTile *renderTile) {
         if (SDL_LockTexture(renderTile->texture, NULL, &pixels, &pitch) == 0) {
             drawCircle(sSystem->sunBody, pixels, pitch, sSystem->sunModel);
             for (int i = 0; i < sSystem->planetCount; i++) {
-                drawCircle(sSystem->planets[i]->body, pixels, pitch, sSystem->planets[i]->model);
+                drawCircle(
+                    sSystem->planets[i]->body, pixels, pitch,
+                    sSystem->planets[i]->model);
             }
             SDL_UnlockTexture(renderTile->texture);
         } else
-            logDebug("[renderTile][%d][%d] Failed to lock texture: %s\n", sSystem->posOnMap.x,
-                     sSystem->posOnMap.y, SDL_GetError());
+            logDebug(
+                "[renderTile][%d][%d] Failed to lock texture: %s\n",
+                sSystem->posOnMap.x, sSystem->posOnMap.y, SDL_GetError());
     }
 }
 
-static void renderTiles(StarSystem **systems, RenderTile **renderTiles, int arrMax,
-                        SDL_Renderer *renderer) {
+static void renderTiles(
+    StarSystem **systems,
+    RenderTile **renderTiles,
+    int arrMax,
+    SDL_Renderer *renderer) {
     SDL_Color clear = {0, 0, 0, 0};
     for (int x = 0; x < arrMax; x++)
         for (int y = 0; y < arrMax; y++) {
             RenderTile *t = &renderTiles[x][y];
 
-            if (!t->visible)
-                continue;
+            if (!t->visible) continue;
 
             clearTexture(t->texture, &clear);
             renderTile(&systems[t->sector.x][t->sector.y], t);
@@ -101,13 +123,13 @@ static void renderTiles(StarSystem **systems, RenderTile **renderTiles, int arrM
         }
 }
 
-static void renderOutline(RenderTile **renderTiles, int arrMax, SDL_Renderer *renderer) {
+static void
+renderOutline(RenderTile **renderTiles, int arrMax, SDL_Renderer *renderer) {
     SDL_SetRenderDrawColor(renderer, 20, 20, 20, SDL_ALPHA_OPAQUE);
     for (int x = 0; x < arrMax; x++)
         for (int y = 0; y < arrMax; y++) {
             RenderTile *t = &renderTiles[x][y];
-            if (!t->visible)
-                continue;
+            if (!t->visible) continue;
             SDL_RenderDrawRectF(renderer, t->rect);
         }
 }
@@ -140,24 +162,22 @@ static void renderMap(int *map, SDL_Renderer *renderer) {
 }
 #endif
 
-static void renderShip(SDL_Renderer *renderer, SDL_FPoint **points) {
-    SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
-    SDL_RenderDrawLinesF(renderer, *points, 6);
-}
-
 static vec2d worldToScreen(const Camera *cam, ivec2d sector, vec2d sectorPos) {
     vec2d result = {0};
     ivec2d sectorDiff = ivecSubstract(sector, cam->sector);
     vec2d sectorPosDiff = vecSubstract(sectorPos, cam->sectorPos);
 
-    result.x = (sectorDiff.x * TEX_SIZE + sectorPosDiff.x) * cam->zoom + SCREEN_WIDTH / 2.0;
-    result.y = (sectorDiff.y * TEX_SIZE + sectorPosDiff.y) * cam->zoom + SCREEN_HEIGHT / 2.0;
+    result.x = (sectorDiff.x * TEX_SIZE + sectorPosDiff.x) * cam->zoom +
+               SCREEN_WIDTH / 2.0;
+    result.y = (sectorDiff.y * TEX_SIZE + sectorPosDiff.y) * cam->zoom +
+               SCREEN_HEIGHT / 2.0;
 
     return result;
 }
 
 static bool isSectorInWorld(ivec2d sector) {
-    return sector.x >= 0 && sector.x < WORLD_W && sector.y >= 0 && sector.y < WORLD_H;
+    return sector.x >= 0 && sector.x < WORLD_W && sector.y >= 0 &&
+           sector.y < WORLD_H;
 }
 
 static void updateTilePos(Camera *cam) {
@@ -169,7 +189,8 @@ static void updateTilePos(Camera *cam) {
         for (int y = 0; y < cam->arrMax; y++) {
             RenderTile *tile = &cam->renderTiles[x][y];
 
-            ivec2d sector = {.x = cam->sector.x + x - half, .y = cam->sector.y + y - half};
+            ivec2d sector = {
+                .x = cam->sector.x + x - half, .y = cam->sector.y + y - half};
 
             tile->sector = sector;
             tile->visible = isSectorInWorld(sector);
@@ -185,6 +206,35 @@ static void updateTilePos(Camera *cam) {
     }
 }
 
+static void
+renderShip(SDL_Renderer *renderer, Ship *ship, ShipModel *model, Camera *cam) {
+    vec2d *vel = &ship->body.vel;
+
+    if (vel->x * vel->x + vel->y * vel->y > 1e-6)
+        model->angle = (float)atan2(vel->y, vel->x);
+
+    vec2d centre =
+        worldToScreen(cam, ship->sector, ship->body.pos); // = screen centre
+
+    SDL_FPoint pts[SHIP_VERTS];
+    for (int i = 0; i < SHIP_VERTS; i++) {
+        // scale
+        vec2d np = scalePoint(SHIP_SHAPE[i], model->size);
+        // rotate
+        np = rotatePoint(np, model->angle);
+        // apply zoom
+        np = scalePoint(np, cam->zoom);
+        // local to world
+        np = vecAdd(centre, np);
+
+        pts[i].x = (float)np.x;
+        pts[i].y = (float)np.y;
+    }
+
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
+    SDL_RenderDrawLinesF(renderer, pts, SHIP_VERTS);
+}
+
 void cleanup_video(void) {
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
@@ -197,8 +247,13 @@ int init_video(char *title) {
         return 1;
     }
 
-    window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, SCREEN_WIDTH,
-                              SCREEN_HEIGHT, 0);
+    window = SDL_CreateWindow(
+        title,
+        SDL_WINDOWPOS_CENTERED,
+        SDL_WINDOWPOS_CENTERED,
+        SCREEN_WIDTH,
+        SCREEN_HEIGHT,
+        0);
     if (!window) {
         logDebug("Error creating window: %s\n", SDL_GetError());
         SDL_Quit();
@@ -231,40 +286,9 @@ int initRenderTiles(Allocator *allocator, RenderTile **renderTiles) {
     return 0;
 }
 
-void initShipModel(Allocator *allocator, Ship *ship, ShipModel *model) {
-    ship->shipSize = 5.0f;
-
-    AllocatorPtr points_ptr = allocator_alloc(allocator, sizeof(SDL_FPoint *) * 6);
-    model->points = points_ptr.ptr;
-    AllocatorPtr pointsd_ptr = allocator_alloc(allocator, sizeof(SDL_FPoint *) * 6);
-    model->pointsd = pointsd_ptr.ptr;
-
-    for (int i = 0; i < 6; i++) {
-        AllocatorPtr point_ptr = allocator_alloc(allocator, sizeof(SDL_FPoint));
-        model->points[i] = point_ptr.ptr;
-        AllocatorPtr pointd_ptr = allocator_alloc(allocator, sizeof(SDL_FPoint));
-        model->pointsd[i] = pointd_ptr.ptr;
-    }
-
-    float x = ship->body.pos.x;
-    float y = ship->body.pos.y;
-
-    model->points[0]->x = x + (ship->shipSize);
-    model->points[0]->y = y;
-    model->points[1]->x = x - (ship->shipSize * 0.5f);
-    model->points[1]->y = y + (ship->shipSize * 0.5f);
-    model->points[2]->x = x - (ship->shipSize * 0.5f);
-    model->points[2]->y = y + (ship->shipSize * 0.5f);
-    model->points[3]->x = x - (ship->shipSize * 0.5f);
-    model->points[3]->y = y - (ship->shipSize * 0.5f);
-    model->points[4]->x = x - (ship->shipSize * 0.5f);
-    model->points[4]->y = y - (ship->shipSize * 0.5f);
-    model->points[5]->x = x + (ship->shipSize);
-    model->points[5]->y = y;
-    for (int i = 0; i < 6; i++) {
-        model->pointsd[i]->x = model->points[i]->x;
-        model->pointsd[i]->y = model->points[i]->y;
-    }
+void initShipModel(ShipModel *model) {
+    model->size = 100.0;
+    model->angle = 0.0;
 }
 
 void cameraFollow(const Ship *player, Camera *camera) {
@@ -275,54 +299,9 @@ void cameraFollow(const Ship *player, Camera *camera) {
     camera->sectorPos.y = player->sectorPos.y;
 }
 
-void updateShipAngle(Ship *p, ShipModel *m) {
-    fvec2d p1 = {m->points[0]->x, m->points[0]->y};
-    fvec2d p2 = {m->points[0]->x + p->body.vel.x, m->points[0]->y + p->body.vel.y};
-    static double lastang;
-
-    double angle = atan2(p2.x - p1.x, p1.y - p2.y);
-    bool cw = true;
-    if (angle < lastang) {
-        cw = SDL_FALSE;
-    }
-    lastang = angle;
-
-    p1 = fvecNormalize(p1);
-    p2 = fvecNormalize(p2);
-    double dp = fDotProduct(p1, p2);
-    angle = acos(dp);
-
-    for (int i = 0; i < 6; i++) {
-        float x = m->points[i]->x;
-        float y = m->points[i]->y;
-        float px = 0;
-        float py = 0;
-        if (cw) {
-            px = (x * cos(angle)) - (y * sin(angle));
-            py = (x * sin(angle)) + (y * cos(angle));
-        } else {
-            px = (x * cos(angle)) + (y * sin(angle));
-            py = (x * -sin(angle)) + (y * cos(angle));
-        }
-
-        int danger = 100;
-        if (px < danger && py < danger && px > -danger && py > -danger) {
-            m->points[i]->x = px;
-            m->pointsd[i]->x = px + (int)(SCREEN_WIDTH / 2);
-            m->points[i]->y = py;
-            m->pointsd[i]->y = py + (int)(SCREEN_HEIGHT / 2);
-        } else {
-            px = m->points[i]->x;
-            m->pointsd[i]->x = px + (int)(SCREEN_WIDTH / 2);
-            py = m->points[i]->y;
-            m->pointsd[i]->y = py + (int)(SCREEN_HEIGHT / 2);
-        }
-    }
-}
-
-static void drawCross(double x, double y) {
-    SDL_RenderDrawLine(renderer, x - 5.0f, y, x + 5.0f, y);
-    SDL_RenderDrawLine(renderer, x, y - 5.0f, x, y + 5.0f);
+static void drawCross(double x, double y, double size) {
+    SDL_RenderDrawLine(renderer, x - size, y, x + size, y);
+    SDL_RenderDrawLine(renderer, x, y - size, x, y + size);
 }
 
 void render(StarSystem **systems, Camera *cam, Ship *player, ShipModel *model) {
@@ -338,11 +317,11 @@ void render(StarSystem **systems, Camera *cam, Ship *player, ShipModel *model) {
     renderOutline(cam->renderTiles, cam->arrMax, renderer);
 
     // Render Player
-    renderShip(renderer, model->pointsd);
+    renderShip(renderer, player, model, cam);
 
-    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+    SDL_SetRenderDrawColor(renderer, 255, 10, 10, 100);
     vec2d cameraPoint = worldToScreen(cam, cam->sector, cam->sectorPos);
-    drawCross(cameraPoint.x, cameraPoint.y);
+    drawCross(cameraPoint.x, cameraPoint.y, 7.0);
     // Render buffer
     SDL_RenderPresent(renderer);
 }
