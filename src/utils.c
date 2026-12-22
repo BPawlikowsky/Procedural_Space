@@ -21,8 +21,7 @@ void gravity(Body *body, Body attractor, StelarObjectModel attractorModel) {
     vec2d diff = vecSubstract(attractor.pos, body->pos);
     double dist = vecMagnatudeGet(diff);
 
-    if (dist <= attractorModel.r)
-        dist = attractorModel.r;
+    if (dist <= attractorModel.r) dist = attractorModel.r;
 
     double r = toAU(dist);
 
@@ -35,9 +34,10 @@ void gravity(Body *body, Body attractor, StelarObjectModel attractorModel) {
 }
 
 float zoomCalc(Ship *player) {
-    return floatRange(0, 100, nMaxZoom, nMinZoom,
-                      (player->body.vel.x > player->body.vel.y) ? player->body.vel.x
-                                                                : player->body.vel.y);
+    return floatRange(
+        0, 100, nMaxZoom, nMinZoom,
+        (player->body.vel.x > player->body.vel.y) ? player->body.vel.x
+                                                  : player->body.vel.y);
 }
 
 int intRange(int oldMin, int oldMax, int newMin, int newMax, int value) {
@@ -46,18 +46,24 @@ int intRange(int oldMin, int oldMax, int newMin, int newMax, int value) {
     return (((value - oldMin) * newRange) / oldRange) + newMin;
 }
 
-float floatRange(float oldMin, float oldMax, float newMin, float newMax, float value) {
+float floatRange(
+    float oldMin, float oldMax, float newMin, float newMax, float value) {
     float oldRange = oldMax - oldMin;
     float newRange = newMax - newMin;
     return (((value - oldMin) * newRange) / oldRange) + newMin;
 }
 
-double doubleRange(double oldMin, double oldMax, double newMin, double newMax, double value) {
+double doubleRange(
+    double oldMin, double oldMax, double newMin, double newMax, double value) {
     double oldRange = oldMax - oldMin;
     double newRange = newMax - newMin;
     return (((value - oldMin) * newRange) / oldRange) + newMin;
 }
 
-double fromAU(double val) { return doubleRange(0, MAX_AU, 0, TEX_SIZE / 2.0, val); }
+double fromAU(double val) {
+    return doubleRange(0, MAX_AU, 0, TEX_SIZE / 2.0, val);
+}
 
-double toAU(double val) { return doubleRange(0, TEX_SIZE / 2.0, 0, MAX_AU, val); }
+double toAU(double val) {
+    return doubleRange(0, TEX_SIZE / 2.0, 0, MAX_AU, val);
+}

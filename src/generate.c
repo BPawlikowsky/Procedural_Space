@@ -39,8 +39,13 @@ void generateMap(int *map) {
     }
 }
 
-StarSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int starSize,
-                          int planetCount, int planetSize) {
+StarSystem generateSystem(
+    Allocator *allocator,
+    ivec2d pos,
+    char starType,
+    int starSize,
+    int planetCount,
+    int planetSize) {
     int nSeed = pos.y << 16 | pos.x;
 
     uint32_t nState = nSeed;
@@ -84,17 +89,20 @@ StarSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int s
     tileSys.sunModel.color = color;
 
     tileSys.planetCount = generateRand(1, planetCount, nState);
-    AllocatorPtr planets_ptr = allocator_alloc(allocator, sizeof(Planet *) * tileSys.planetCount);
+    AllocatorPtr planets_ptr =
+        allocator_alloc(allocator, sizeof(Planet *) * tileSys.planetCount);
     tileSys.planets = planets_ptr.ptr;
 
     for (int i = 0; i < tileSys.planetCount; i++) {
         AllocatorPtr planet_ptr = allocator_alloc(allocator, sizeof(Planet));
         Planet *tempPlanet = planet_ptr.ptr;
         tempPlanet->size = generateRand(1, planetSize, nState + i);
-        int planetOrbit = (generateRand(tileSys.sunModel.r * 1.5, (int)(TEX_SIZE / 2), nState + i));
+        int planetOrbit = (generateRand(
+            tileSys.sunModel.r * 1.5, (int)(TEX_SIZE / 2), nState + i));
 
-        initCircle(&tempPlanet->body, tempPlanet->size, planetOrbit, tileSys.sunBody,
-                   &tempPlanet->model);
+        initCircle(
+            &tempPlanet->body, tempPlanet->size, planetOrbit, tileSys.sunBody,
+            &tempPlanet->model);
 
         tempPlanet->pos.x = tempPlanet->body.pos.x;
         tempPlanet->pos.y = tempPlanet->body.pos.y;
@@ -111,7 +119,8 @@ StarSystem generateSystem(Allocator *allocator, ivec2d pos, char starType, int s
     return tileSys;
 }
 
-void initCircle(Body *body, int size, int orbit, Body sun, StelarObjectModel *model) {
+void initCircle(
+    Body *body, int size, int orbit, Body sun, StelarObjectModel *model) {
     uint32_t nState;
 
     body->mass = (double)size / SUN_MASS;
@@ -126,9 +135,10 @@ void initCircle(Body *body, int size, int orbit, Body sun, StelarObjectModel *mo
 
     nState = nSeed;
 
-    ivec3d planetColor = {.x = generateRand(20, 255, nState),
-                          .y = generateRand(20, 255, nState),
-                          .z = generateRand(20, 255, nState)};
+    ivec3d planetColor = {
+        .x = generateRand(20, 255, nState),
+        .y = generateRand(20, 255, nState),
+        .z = generateRand(20, 255, nState)};
     model->color = planetColor;
     body->vel.x = body->vel.y = body->acc.x = body->acc.y = 0;
 
@@ -142,17 +152,20 @@ vec2d getOrbitalVelocity(Body *body, Body *attractor) {
     vec2d diff = vecSubstract(body->pos, attractor->pos);
     double dist = vecMagnatudeGet(diff);
     double r = toAU(dist);
-    double speed = sqrt(GRAVITATIONAL_CONSTANT * (attractor->mass + body->mass) / r);
+    double speed =
+        sqrt(GRAVITATIONAL_CONSTANT * (attractor->mass + body->mass) / r);
 
     assert(speed > 0.0 && isfinite(speed));
 
     bool clockwise = (bool)generateRand(0, 2, attractor->mass);
-    vec2d unitDir = vecNormalize(clockwise ? (vec2d){-diff.y, diff.x} : (vec2d){diff.y, -diff.x});
+    vec2d unitDir = vecNormalize(
+        clockwise ? (vec2d){-diff.y, diff.x} : (vec2d){diff.y, -diff.x});
     vec2d orbitalDir = vecMagnatudeSet(unitDir, fromAU(speed));
 
     logDebug("v.x: %f, v.y: %f\n", unitDir.x, unitDir.y);
-    logDebug("sun.mass: %f,body.mass: %f, distance: %f, orbital speed: %f\n", attractor->mass,
-             body->mass, dist, speed);
+    logDebug(
+        "sun.mass: %f,body.mass: %f, distance: %f, orbital speed: %f\n",
+        attractor->mass, body->mass, dist, speed);
 
     return orbitalDir;
 }
@@ -162,16 +175,40 @@ StarSystem generateSystemTile(Allocator *allocator, ivec2d tilePos, int *map) {
     case 'S': {
     } break;
     case 'R': {
-        return generateSystem(allocator, tilePos, 'R', 10, 3, 3);
+        return generateSystem(
+            allocator,
+            tilePos,
+            'R',
+            10,
+            3,
+            3);
     } break;
     case 'G': {
-        return generateSystem(allocator, tilePos, 'G', 7, 5, 4);
+        return generateSystem(
+            allocator,
+            tilePos,
+            'G',
+            7,
+            5,
+            4);
     } break;
     case 'B': {
-        return generateSystem(allocator, tilePos, 'B', 5, 7, 5);
+        return generateSystem(
+            allocator,
+            tilePos,
+            'B',
+            5,
+            7,
+            5);
     } break;
     case 'W': {
-        return generateSystem(allocator, tilePos, 'W', 4, 10, 6);
+        return generateSystem(
+            allocator,
+            tilePos,
+            'W',
+            4,
+            10,
+            6);
     } break;
     }
     StarSystem s;

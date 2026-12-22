@@ -5,4 +5,9 @@
 #include "utils.h"  // IWYU pragma: keep
 
 // Updates
-void update(double delta, StarSystem **systems, Ship *player, Input *input, int tileSize);
+void update(
+    double delta,
+    StarSystem **systems,
+    Ship *player,
+    Input *input,
+    int tileSize);

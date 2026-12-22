@@ -4,12 +4,13 @@
 size_t ALLOCATOR_ITEMS_SIZE = 1024;
 
 Allocator allocator_init(size_t size) {
-    Allocator result = {.size = 0,
-                        .capacity = size,
-                        .buffer = malloc(size),
-                        .items_size = 0,
-                        .items =
-                            (AllocatorPtr *)malloc(sizeof(AllocatorPtr) * ALLOCATOR_ITEMS_SIZE)};
+    Allocator result = {
+        .size = 0,
+        .capacity = size,
+        .buffer = malloc(size),
+        .items_size = 0,
+        .items = (AllocatorPtr *)malloc(
+            sizeof(AllocatorPtr) * ALLOCATOR_ITEMS_SIZE)};
     return result;
 }
 
@@ -17,9 +18,10 @@ AllocatorPtr allocator_alloc(Allocator *allocator, size_t size) {
     AllocatorPtr result = {.ptr = NULL, .size = 0};
     if ((allocator->size + size) > allocator->capacity ||
         allocator->items_size == ALLOCATOR_ITEMS_SIZE) {
-        logDebug("Could not allocate memory:\nCapacity: %lu\nSize: %lu\nRequested: "
-                 "%lu\n",
-                 allocator->capacity, allocator->size, size);
+        logDebug(
+            "Could not allocate memory:\nCapacity: %lu\nSize: %lu\nRequested: "
+            "%lu\n",
+            allocator->capacity, allocator->size, size);
         return result;
     }
 

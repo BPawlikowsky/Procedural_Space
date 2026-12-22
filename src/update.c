@@ -45,8 +45,7 @@ static void applyThrust(Body *body, const Input *input) {
     int accel = 120;
     double velMag = vecMagnatudeGet(body->vel);
 
-    if (velMag >= nTopSpeed)
-        return;
+    if (velMag >= nTopSpeed) return;
 
     if (input->up) {
         body->acc.y -= accel;
@@ -74,30 +73,32 @@ static void applySectorMovement(Ship *player, int tileSize) {
     if (player->body.pos.x < 0.0f) {
         bool isSectorXZero = player->sector.x == 0;
         player->sector.x = isSectorXZero ? 0 : player->sector.x - 1;
-        player->body.pos.x = isSectorXZero ? 0 : tileSize - fabs(player->body.pos.x);
-        if (isSectorXZero)
-            player->body.vel.x = 0.0f;
+        player->body.pos.x =
+            isSectorXZero ? 0 : tileSize - fabs(player->body.pos.x);
+        if (isSectorXZero) player->body.vel.x = 0.0f;
     }
     if (player->body.pos.y < 0.0f) {
         bool isSectorYZero = player->sector.y == 0;
         player->sector.y = isSectorYZero ? 0 : player->sector.y - 1;
-        player->body.pos.y = isSectorYZero ? 0 : tileSize - fabs(player->body.pos.y);
-        if (isSectorYZero)
-            player->body.vel.y = 0.0f;
+        player->body.pos.y =
+            isSectorYZero ? 0 : tileSize - fabs(player->body.pos.y);
+        if (isSectorYZero) player->body.vel.y = 0.0f;
     }
     if (player->body.pos.x > tileSize) {
         bool isSectorOutOfBounds = player->sector.x == lastSectorXIndex;
-        player->sector.x = isSectorOutOfBounds ? lastSectorXIndex : player->sector.x + 1;
-        player->body.pos.x = isSectorOutOfBounds ? tileSize : player->body.pos.x - tileSize;
-        if (isSectorOutOfBounds)
-            player->body.vel.x = 0.0f;
+        player->sector.x =
+            isSectorOutOfBounds ? lastSectorXIndex : player->sector.x + 1;
+        player->body.pos.x =
+            isSectorOutOfBounds ? tileSize : player->body.pos.x - tileSize;
+        if (isSectorOutOfBounds) player->body.vel.x = 0.0f;
     }
     if (player->body.pos.y > tileSize) {
         bool isSectorOutOfBounds = player->sector.y == lastSectorYIndex;
-        player->sector.y = isSectorOutOfBounds ? lastSectorYIndex : player->sector.y + 1;
-        player->body.pos.y = isSectorOutOfBounds ? tileSize : player->body.pos.y - tileSize;
-        if (isSectorOutOfBounds)
-            player->body.vel.y = 0.0f;
+        player->sector.y =
+            isSectorOutOfBounds ? lastSectorYIndex : player->sector.y + 1;
+        player->body.pos.y =
+            isSectorOutOfBounds ? tileSize : player->body.pos.y - tileSize;
+        if (isSectorOutOfBounds) player->body.vel.y = 0.0f;
     }
 
     player->sectorPos.x = player->body.pos.x;
@@ -131,7 +132,12 @@ static void updatePlayerGrav(Ship *player, StarSystem **systems) {
 }
 #endif
 
-void update(double delta, StarSystem **systems, Ship *player, Input *input, int tileSize) {
+void update(
+    double delta,
+    StarSystem **systems,
+    Ship *player,
+    Input *input,
+    int tileSize) {
     applyThrust(&player->body, input);
 
     applyDragForce(&player->body);

@@ -37,7 +37,8 @@ void test_update_player_controls(void) {
     update(fixedStepSize, systems, &testShip, &testInput, TEX_SIZE);
 
     // then
-    double expected = 1023.99 + (120.0 * fixedStepSize * fixedStepSize) - 1024.0;
+    double expected =
+        1023.99 + (120.0 * fixedStepSize * fixedStepSize) - 1024.0;
     expect(testShip.body.pos.x, expected);
     testInput.right = false;
 
