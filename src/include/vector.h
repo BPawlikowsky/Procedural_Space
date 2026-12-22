@@ -21,6 +21,9 @@ typedef struct {
 
 int ivecDistance(ivec2d vec1, ivec2d vec2);
 float fvecDistance(fvec2d vec1, fvec2d vec2);
+ivec2d ivecAdd(ivec2d vec1, ivec2d vec2);
+fvec2d fvecAdd(fvec2d vec1, fvec2d vec2);
+vec2d vecAdd(vec2d vec1, vec2d vec2);
 ivec2d ivecSubstract(ivec2d vec1, ivec2d vec2);
 fvec2d fvecSubstract(fvec2d vec1, fvec2d vec2);
 vec2d vecSubstract(vec2d vec1, vec2d vec2);

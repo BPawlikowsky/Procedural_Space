@@ -8,6 +8,21 @@ float fvecDistance(fvec2d vec1, fvec2d vec2) {
     return (float)(pow((vec2.x - vec1.x), 2.0) + pow((vec2.y - vec1.y), 2.0));
 }
 
+ivec2d ivecAdd(ivec2d vec1, ivec2d vec2) {
+    ivec2d v = {(vec1.x + vec2.x), (vec1.y + vec2.y)};
+    return v;
+}
+
+fvec2d fvecAdd(fvec2d vec1, fvec2d vec2) {
+    fvec2d v = {(vec1.x + vec2.x), (vec1.y + vec2.y)};
+    return v;
+}
+
+vec2d vecAdd(vec2d vec1, vec2d vec2) {
+    vec2d v = {(vec1.x + vec2.x), (vec1.y + vec2.y)};
+    return v;
+}
+
 ivec2d ivecSubstract(ivec2d vec1, ivec2d vec2) {
     ivec2d v = {(vec1.x - vec2.x), (vec1.y - vec2.y)};
     return v;
@@ -23,10 +38,16 @@ vec2d vecSubstract(vec2d vec1, vec2d vec2) {
     return v;
 }
 
-int ivecMagnatudeGet(ivec2d vec) { return (int)sqrt((vec.x * vec.x) + (vec.y * vec.y)); }
+int ivecMagnatudeGet(ivec2d vec) {
+    return (int)sqrt((vec.x * vec.x) + (vec.y * vec.y));
+}
 
-double fvecMagnatudeGet(fvec2d vec) { return sqrt((vec.x * vec.x) + (vec.y * vec.y)); }
-double vecMagnatudeGet(vec2d vec) { return sqrt((vec.x * vec.x) + (vec.y * vec.y)); }
+double fvecMagnatudeGet(fvec2d vec) {
+    return sqrt((vec.x * vec.x) + (vec.y * vec.y));
+}
+double vecMagnatudeGet(vec2d vec) {
+    return sqrt((vec.x * vec.x) + (vec.y * vec.y));
+}
 
 ivec2d ivecMagnatudeSet(ivec2d vec, int mag) {
     ivec2d v = {(vec.x * mag), (vec.y * mag)};
@@ -64,4 +85,6 @@ float constrainf(float x, float min, float max) {
         return min;
 }
 
-double fDotProduct(fvec2d vec1, fvec2d vec2) { return (vec1.x * vec2.x) + (vec1.y * vec2.y); }
+double fDotProduct(fvec2d vec1, fvec2d vec2) {
+    return (vec1.x * vec2.x) + (vec1.y * vec2.y);
+}
