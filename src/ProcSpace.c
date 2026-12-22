@@ -33,13 +33,15 @@ int main(void) {
 
     // Allocate main game structures
     Allocator allocator = allocator_init(TOTAL_MEM);
-    AllocatorPtr systems_ptr = allocator_alloc(&allocator, sizeof(StarSystem *) * STAR_MAP_SIZE);
+    AllocatorPtr systems_ptr =
+        allocator_alloc(&allocator, sizeof(StarSystem *) * STAR_MAP_SIZE);
     if (systems_ptr.size == 0) {
         logDebug("Could not allocate systems");
     }
     systems = systems_ptr.ptr;
 
-    AllocatorPtr map_ptr = allocator_alloc(&allocator, sizeof(int) * TEX_SIZE * TEX_SIZE);
+    AllocatorPtr map_ptr =
+        allocator_alloc(&allocator, sizeof(int) * TEX_SIZE * TEX_SIZE);
     if (map_ptr.size == 0) {
         logDebug("Could not allocate map\n");
     }
@@ -51,8 +53,10 @@ int main(void) {
     camera.renderTiles = render_tiles_ptr.ptr;
 
     for (int i = 0; i < STAR_MAP_SIZE; i++) {
-        AllocatorPtr ptr = allocator_alloc(&allocator, sizeof(StarSystem) * STAR_MAP_SIZE);
-        AllocatorPtr tile_ptr = allocator_alloc(&allocator, sizeof(RenderTile) * STAR_MAP_SIZE);
+        AllocatorPtr ptr =
+            allocator_alloc(&allocator, sizeof(StarSystem) * STAR_MAP_SIZE);
+        AllocatorPtr tile_ptr =
+            allocator_alloc(&allocator, sizeof(RenderTile) * STAR_MAP_SIZE);
         if (ptr.size == 0 || tile_ptr.size == 0) {
             logDebug("Could not allocate system no. %i\n", i);
         }
@@ -85,7 +89,7 @@ int main(void) {
 
     initRenderTiles(&allocator, camera.renderTiles);
     initPlayer(&player);
-    initShipModel(&allocator, &player, &shipModel);
+    initShipModel(&shipModel);
 
     logDebug("initialization finished.\n");
 
@@ -118,8 +122,7 @@ void loop(Args *a) {
 
     double frameTime = (double)(now - a->prev) / (double)a->freq;
 
-    if (frameTime > 0.25)
-        frameTime = 0.25;
+    if (frameTime > 0.25) frameTime = 0.25;
 
     a->prev = now;
     (a->accumulator) += frameTime;
@@ -129,8 +132,7 @@ void loop(Args *a) {
     const uint8_t *state = SDL_GetKeyboardState(NULL);
 
     while (SDL_PollEvent(&event)) {
-        if (event.type == SDL_QUIT)
-            a->done = true;
+        if (event.type == SDL_QUIT) a->done = true;
     }
 
     // Keyboard scanning

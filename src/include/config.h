@@ -15,6 +15,7 @@
 #define TIME_SCALE 0.1
 #define SUN_MASS 332900.0
 #define VISUAL_PLANET_SCALING 10
+static const double SHIP_MIN_HEADING_SPEED = 0.00001;
 
 static const double GRAVITATIONAL_CONSTANT = G * TIME_SCALE;
 static const double MAX_AU = 30.0;
