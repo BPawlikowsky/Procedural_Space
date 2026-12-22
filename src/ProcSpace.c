@@ -140,10 +140,20 @@ void loop(Args *a) {
     input.down = state[SDL_SCANCODE_DOWN];
     input.left = state[SDL_SCANCODE_LEFT];
     input.right = state[SDL_SCANCODE_RIGHT];
+    input.zoomIn = state[SDL_SCANCODE_EQUALS];
+    input.zoomOut = state[SDL_SCANCODE_MINUS];
     input.quit = state[SDL_SCANCODE_ESCAPE];
 
     if (input.quit) {
         a->done = true;
+    }
+
+    if (input.zoomIn) {
+        camera.zoom += 0.1f;
+    }
+
+    if (input.zoomOut && camera.zoom > 0.1f) {
+        camera.zoom -= 0.1f;
     }
 
     while (a->accumulator >= DT) {

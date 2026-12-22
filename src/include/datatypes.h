@@ -56,5 +56,7 @@ typedef struct {
     bool right;
     bool up;
     bool down;
+    bool zoomIn;
+    bool zoomOut;
     bool quit;
 } Input;
